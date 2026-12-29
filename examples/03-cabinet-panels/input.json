@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "job_id": "CASE-017",
+  "process": "panel",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 10,
+    "kerf": 3.2,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "PLY-16",
+      "kind": "full",
+      "state": "available",
+      "material": "Birch",
+      "length": 2440,
+      "width": 1220,
+      "thickness": 18
+    },
+    {
+      "id": "PLY-17",
+      "kind": "full",
+      "state": "available",
+      "material": "Birch",
+      "length": 2440,
+      "width": 1220,
+      "thickness": 18
+    }
+  ],
+  "parts": [
+    {
+      "id": "P10",
+      "order": "WO-844",
+      "part": "Side",
+      "revision": "D",
+      "qty": 2,
+      "material": "Birch",
+      "length": 1100,
+      "width": 530,
+      "thickness": 18,
+      "angles": [
+        0
+      ]
+    },
+    {
+      "id": "P20",
+      "order": "WO-844",
+      "part": "Shelf",
+      "revision": "D",
+      "qty": 3,
+      "material": "Birch",
+      "length": 720,
+      "width": 345,
+      "thickness": 18,
+      "angles": [
+        0,
+        90
+      ]
+    },
+    {
+      "id": "P30",
+      "order": "WO-844",
+      "part": "Divider",
+      "revision": "D",
+      "qty": 2,
+      "material": "Birch",
+      "length": 475,
+      "width": 315,
+      "thickness": 18,
+      "angles": [
+        0,
+        90
+      ]
+    },
+    {
+      "id": "P40",
+      "order": "WO-844",
+      "part": "Kick strip",
+      "revision": "D",
+      "qty": 2,
+      "material": "Birch",
+      "length": 720,
+      "width": 85,
+      "thickness": 18,
+      "angles": [
+        0
+      ]
+    }
+  ]
+}

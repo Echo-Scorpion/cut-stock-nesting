@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "job_id": "LASER-06",
+  "process": "laser",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 0,
+    "kerf": 1,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "S-6",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 100,
+      "width": 100,
+      "thickness": 6
+    }
+  ],
+  "parts": [
+    {
+      "id": "A",
+      "order": "WO-220",
+      "part": "Frame",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          0,
+          100
+        ]
+      ],
+      "holes": [
+        [
+          [
+            10,
+            10
+          ],
+          [
+            90,
+            10
+          ],
+          [
+            90,
+            90
+          ],
+          [
+            10,
+            90
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "B",
+      "order": "WO-220",
+      "part": "Small tab",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "holes": []
+    }
+  ]
+}

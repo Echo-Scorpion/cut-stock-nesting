@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "job_id": "BAR-13",
+  "process": "linear",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 1,
+    "kerf": 3,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "B",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 200,
+      "section": "SHS 50x50x3"
+    }
+  ],
+  "parts": [
+    {
+      "id": "X",
+      "order": "WO-001",
+      "part": "0007",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 90
+    },
+    {
+      "id": "Y",
+      "order": "WO-002",
+      "part": "0007",
+      "revision": "C",
+      "qty": 1,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 90
+    }
+  ]
+}

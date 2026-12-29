@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "job_id": "JET-16",
+  "process": "waterjet",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 2,
+    "kerf": 1,
+    "web": 2,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "A-1",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 100,
+      "width": 60,
+      "thickness": 6
+    },
+    {
+      "id": "A-2",
+      "kind": "remnant",
+      "state": "available",
+      "material": "304",
+      "length": 100,
+      "width": 60,
+      "thickness": 3
+    }
+  ],
+  "parts": [
+    {
+      "id": "A",
+      "order": "WO-220",
+      "part": "Tab",
+      "revision": "B",
+      "qty": 2,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          40,
+          0
+        ],
+        [
+          40,
+          45
+        ],
+        [
+          0,
+          45
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "id": "B",
+      "order": "WO-220",
+      "part": "Brace",
+      "revision": "B",
+      "qty": 1,
+      "material": "304",
+      "thickness": 3,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          90,
+          0
+        ],
+        [
+          90,
+          50
+        ],
+        [
+          0,
+          50
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "id": "C",
+      "order": "WO-220",
+      "part": "Long",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "thickness": 8,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          48,
+          0
+        ],
+        [
+          48,
+          30
+        ],
+        [
+          0,
+          30
+        ]
+      ],
+      "holes": []
+    }
+  ]
+}

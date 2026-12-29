@@ -1,0 +1,144 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "GRID-19",
+  "layouts": [
+    {
+      "cuts": [
+        {
+          "at": 50,
+          "axis": "x",
+          "before": {
+            "length": 101,
+            "width": 101,
+            "x": 0,
+            "y": 0
+          },
+          "kerf": 1,
+          "step": 1
+        },
+        {
+          "at": 50,
+          "axis": "y",
+          "before": {
+            "length": 50,
+            "width": 101,
+            "x": 0,
+            "y": 0
+          },
+          "kerf": 1,
+          "step": 2
+        },
+        {
+          "at": 50,
+          "axis": "y",
+          "before": {
+            "length": 50,
+            "width": 101,
+            "x": 51,
+            "y": 0
+          },
+          "kerf": 1,
+          "step": 3
+        }
+      ],
+      "gross": 10201,
+      "kind": "full",
+      "length": 101,
+      "material": "Birch",
+      "net": 10000,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 50,
+            "width": 50,
+            "x": 0,
+            "y": 0
+          },
+          "copy": 1,
+          "line": "P",
+          "order": "WO-844",
+          "part": "Tile",
+          "revision": "D"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 50,
+            "width": 50,
+            "x": 0,
+            "y": 51
+          },
+          "copy": 2,
+          "line": "P",
+          "order": "WO-844",
+          "part": "Tile",
+          "revision": "D"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 50,
+            "width": 50,
+            "x": 51,
+            "y": 0
+          },
+          "copy": 3,
+          "line": "P",
+          "order": "WO-844",
+          "part": "Tile",
+          "revision": "D"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 50,
+            "width": 50,
+            "x": 51,
+            "y": 51
+          },
+          "copy": 4,
+          "line": "P",
+          "order": "WO-844",
+          "part": "Tile",
+          "revision": "D"
+        }
+      ],
+      "stock_id": "P-1",
+      "thickness": 18,
+      "utilization_pct": 98.03,
+      "width": 101
+    }
+  ],
+  "plan_only": true,
+  "process": "panel",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "cuts": 3,
+    "full_used": 1,
+    "gross": 10201,
+    "measure_unit": "mm²",
+    "net": 10000,
+    "offcut_measure": 0,
+    "placed": 4,
+    "remnants_used": 0,
+    "requested": 4,
+    "saw_loss": 201,
+    "stock_used": 1,
+    "trim": 0,
+    "unplaced": 0,
+    "unused": 201,
+    "utilization_pct": 98.03
+  },
+  "unit": "mm",
+  "unplaced": [],
+  "version": 1
+}

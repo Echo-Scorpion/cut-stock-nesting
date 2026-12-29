@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "job_id": "BAR-10",
+  "process": "linear",
+  "unit": "in",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 0,
+    "kerf": 0.125,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "NEW",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 80,
+      "section": "1x1x.125"
+    },
+    {
+      "id": "DROP",
+      "kind": "remnant",
+      "state": "available",
+      "material": "A36",
+      "length": 24.125,
+      "section": "1x1x.125"
+    }
+  ],
+  "parts": [
+    {
+      "id": "Z",
+      "order": "WO-331",
+      "part": "Cut length",
+      "revision": "C",
+      "qty": 2,
+      "material": "A36",
+      "section": "1x1x.125",
+      "length": 12
+    }
+  ]
+}

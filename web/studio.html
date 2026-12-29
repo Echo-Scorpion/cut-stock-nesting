@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cutstock · Nesting planner</title>
+<style>/*@CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffc563" d="M2 3h28v7H10v12h20v7H2z"/><path fill="#fff" d="M13 13h17v6H13z"/></svg>Cutstock</div>
+    <nav id="modes" aria-label="Cutting process">
+      <button type="button" data-mode="profile"><i data-icon="shape"></i>Profiles</button>
+      <button type="button" data-mode="linear"><i data-icon="bars"></i>Bar &amp; tube</button>
+      <button type="button" data-mode="panel"><i data-icon="panel"></i>Panels</button>
+    </nav>
+    <div class="topTools">
+      <button id="new" type="button"><i data-icon="plus"></i>New<span> job</span></button>
+      <button id="open" type="button" title="Open a job, a saved review, or select both to check a proposal"><i data-icon="folder"></i>Open<span> job</span></button>
+      <button id="save" type="button"><i data-icon="save"></i>Save<span> job</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="titlebar">
+    <div class="jobHeading">
+      <div class="eyebrow" id="process"></div>
+      <div class="hline"><h1 id="job"></h1><span id="status" role="status"></span></div>
+      <div class="sourceRow"><p id="snapshot" class="note"></p>
+        <button type="button" id="checkSource" hidden title="Recalculate against a separate current job JSON file">Check source file</button>
+      </div>
+    </div>
+    <div class="actions">
+      <select id="examples" aria-label="Load an example"></select>
+      <button id="compare" aria-controls="alternatives" aria-expanded="false"><i data-icon="compare"></i>Compare</button>
+      <button id="export" class="primary"><i data-icon="download"></i>Export plan</button>
+    </div>
+  </div>
+  <div id="activity">
+    <span id="progress" role="status"></span>
+    <button type="button" id="cancelPlan" hidden>Cancel search</button>
+    <button type="button" id="retryPlan" hidden>Replan</button>
+  </div>
+  <p id="message" role="alert" hidden></p>
+  <div class="workspace">
+    <aside class="card">
+      <div class="tabs" id="sections" aria-label="Job editor">
+        <button data-tab="parts">Parts</button>
+        <button data-tab="stock">Stock</button>
+        <button data-tab="setup">Setup</button>
+      </div>
+      <div id="editor"></div>
+      <div class="asidefooter"><button id="editJson"><i data-icon="code"></i>Edit job JSON</button><button id="reset">Examples<i data-icon="reset"></i></button></div>
+    </aside>
+    <div id="results">
+      <section id="alternatives" aria-label="Search alternatives" class="card" hidden></section>
+      <section id="metrics" aria-label="Plan summary" class="card"></section>
+      <section class="card sheet" aria-label="Layout drawing">
+        <div class="sheetHead">
+          <div class="paneltitle"><span id="sheetName"></span><span id="sheetDesc"></span></div>
+          <div class="sheetTools">
+            <select id="sheetIndex" aria-label="View stock piece"></select>
+            <button id="labels" title="Toggle part labels" aria-label="Show labels" aria-pressed="true"><i data-icon="label"></i></button>
+            <button id="expand" title="Enlarge layout" aria-label="Enlarge layout"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div id="board"></div>
+        <div id="assumptions" class="note" hidden></div>
+        <div id="legend"></div>
+        <div id="steps" hidden></div>
+      </section>
+      <section class="card reports">
+        <div id="reports" class="tabs" aria-label="Plan details"></div>
+        <div id="report"></div>
+      </section>
+    </div>
+  </div>
+  <footer><span><b>Planning only</b> · Verify material, clearance and workholding before CAM or saw release.</span><span id="version"></span><button type="button" id="about">Help &amp; notices</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="modalHead"><h2 id="dialogTitle"></h2><button id="close" type="button" aria-label="Close"><i data-icon="close"></i></button></div>
+  <form id="fields">
+    <div id="modalBody"></div>
+    <div id="formError" role="alert" hidden></div>
+    <div class="modalFoot"><button type="button" id="remove" hidden>Remove</button><button type="button" id="cancel">Cancel</button><button type="submit" class="primary" id="apply">Apply</button></div>
+  </form>
+</dialog>
+<input type="file" id="jobFile" accept=".json,application/json" multiple hidden>
+<input type="file" id="sourceFile" accept=".json,application/json" hidden>
+<input type="file" id="dxfFile" accept=".dxf" hidden>
+<template id="notices">/*@NOTICES*/</template>
+<noscript>Enable JavaScript and WebAssembly to use this offline planner.</noscript>
+<script>/*@BRIDGE*/</script>
+<script>/*@WORKER*/</script>
+<script>/*@DXF*/</script>
+<script>/*@CUTLIST*/</script>
+<script>
+"use strict";
+const SAMPLES=/*@SAMPLES*/;
+const WASM64="/*@WASM*/";
+/*@DRAW*/
+/*@FORMS*/
+/*@REVIEW*/
+/*@UI*/
+</script>
+</body>
+</html>

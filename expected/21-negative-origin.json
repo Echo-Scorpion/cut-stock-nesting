@@ -1,0 +1,81 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "LASER-21",
+  "layouts": [
+    {
+      "cuts": [],
+      "gross": 9000,
+      "kind": "full",
+      "length": 100,
+      "material": "A36",
+      "net": 5600,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 90,
+          "bounds": {
+            "length": 80,
+            "width": 70,
+            "x": 5,
+            "y": 5
+          },
+          "copy": 1,
+          "holes": [],
+          "line": "A",
+          "order": "WO-220",
+          "outline": [
+            [
+              85,
+              5
+            ],
+            [
+              85,
+              75
+            ],
+            [
+              5,
+              75
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "part": "Face",
+          "revision": "B"
+        }
+      ],
+      "stock_id": "S",
+      "thickness": 6,
+      "utilization_pct": 62.22,
+      "width": 90
+    }
+  ],
+  "plan_only": true,
+  "process": "laser",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "full_used": 1,
+    "gross": 9000,
+    "measure_unit": "mm²",
+    "net": 5600,
+    "placed": 1,
+    "remnants_used": 0,
+    "requested": 1,
+    "stock_used": 1,
+    "trim": 1800,
+    "unplaced": 0,
+    "unused": 3400,
+    "utilization_pct": 62.22
+  },
+  "unit": "mm",
+  "unplaced": [],
+  "version": 1
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutstock · ERP fixture</title><link rel="icon" href="data:,">
+<style>
+body{background:#f3f6f7;color:#142735;font:14px/1.45 "Segoe UI",system-ui,sans-serif;padding:0;margin:0}
+main{max-width:880px;margin:24px auto;padding:0 14px}
+h1{font-size:23px;letter-spacing:-.5px}
+button{font:inherit;font-weight:600;border-radius:7px;border:1px solid #bacbd1;background:white;color:inherit;cursor:pointer;padding:8px 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+</style></head>
+<body>
+<main>
+<h1>Work order review</h1>
+<p>Fictional session · This example uses an approved cut list and one measured bar. Try a pull, then change a source while the proposal is open.</p>
+<nav aria-label="Simulate changes"><button id="inventory">Change inventory</button><button id="hold">Hold operation</button><button id="delay">Delay reply</button></nav>
+<div id="host"></div><p role="alert" id="error"></p>
+</main><script type="module" src="./demo.mjs"></script>
+</body></html>

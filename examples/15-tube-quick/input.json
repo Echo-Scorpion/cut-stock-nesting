@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "job_id": "TUBE-022",
+  "process": "linear",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 1.5,
+    "kerf": 3,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "quick"
+  },
+  "stock": [
+    {
+      "id": "B-01",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 6000,
+      "section": "SHS 50x50x3"
+    },
+    {
+      "id": "B-02",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 6000,
+      "section": "SHS 50x50x3"
+    },
+    {
+      "id": "B-03",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 6000,
+      "section": "SHS 50x50x3"
+    }
+  ],
+  "parts": [
+    {
+      "id": "A",
+      "order": "WO-331",
+      "part": "Long rail",
+      "revision": "C",
+      "qty": 1,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 3597
+    },
+    {
+      "id": "B",
+      "order": "WO-331",
+      "part": "Side rail",
+      "revision": "C",
+      "qty": 1,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 2997
+    },
+    {
+      "id": "C",
+      "order": "WO-331",
+      "part": "Cross rail",
+      "revision": "C",
+      "qty": 1,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 1797
+    },
+    {
+      "id": "D",
+      "order": "WO-332",
+      "part": "Leg",
+      "revision": "C",
+      "qty": 3,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 1197
+    }
+  ]
+}

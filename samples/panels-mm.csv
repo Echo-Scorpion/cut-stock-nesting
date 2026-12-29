@@ -1,0 +1,5 @@
+id,order,part,revision,material,qty,unit,thickness,length,width,angles
+P10,WO-844,Side,D,Birch,2,mm,18,1100,530,0
+P20,WO-844,Shelf,D,Birch,3,mm,18,720,345,0|90
+P30,WO-844,Divider,D,Birch,2,mm,18,475,315,0|90
+P40,WO-844,Kick strip,D,Birch,2,mm,18,720,85,0

@@ -1,0 +1,103 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "SAW-08",
+  "layouts": [
+    {
+      "cuts": [
+        {
+          "at": 550,
+          "axis": "x",
+          "before": {
+            "length": 600,
+            "width": 400,
+            "x": 0,
+            "y": 0
+          },
+          "kerf": 3,
+          "step": 1
+        },
+        {
+          "at": 380,
+          "axis": "y",
+          "before": {
+            "length": 550,
+            "width": 400,
+            "x": 0,
+            "y": 0
+          },
+          "kerf": 3,
+          "step": 2
+        }
+      ],
+      "gross": 240000,
+      "kind": "full",
+      "length": 600,
+      "material": "Birch",
+      "net": 209000,
+      "offcuts": [
+        {
+          "length": 47,
+          "width": 400,
+          "x": 553,
+          "y": 0
+        },
+        {
+          "length": 550,
+          "width": 17,
+          "x": 0,
+          "y": 383
+        }
+      ],
+      "placements": [
+        {
+          "angle": 90,
+          "bounds": {
+            "length": 550,
+            "width": 380,
+            "x": 0,
+            "y": 0
+          },
+          "copy": 1,
+          "line": "P",
+          "order": "WO-844",
+          "part": "Face",
+          "revision": "D"
+        }
+      ],
+      "stock_id": "P-1",
+      "thickness": 18,
+      "utilization_pct": 87.08,
+      "width": 400
+    }
+  ],
+  "plan_only": true,
+  "process": "panel",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "cuts": 2,
+    "full_used": 1,
+    "gross": 240000,
+    "measure_unit": "mm²",
+    "net": 209000,
+    "offcut_measure": 28150,
+    "placed": 1,
+    "remnants_used": 0,
+    "requested": 1,
+    "saw_loss": 2850,
+    "stock_used": 1,
+    "trim": 0,
+    "unplaced": 0,
+    "unused": 31000,
+    "utilization_pct": 87.08
+  },
+  "unit": "mm",
+  "unplaced": [],
+  "version": 1
+}

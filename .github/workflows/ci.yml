@@ -1,0 +1,96 @@
+name: Cutstock CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: "1.93.0"
+      CARGO_BUILD_JOBS: "1"
+      RUST_TEST_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.14.0"
+          package-manager-cache: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.12"
+
+      - name: Install the locked build and test dependencies
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+          cargo fetch --locked
+          python -m pip install --only-binary=:all: --require-hashes -r .github/ci/requirements-linux.txt
+          mkdir -p target/qa
+          cp .github/ci/package.json .github/ci/package-lock.json target/qa/
+          npm ci --prefix target/qa --ignore-scripts --no-fund --no-audit
+          node target/qa/node_modules/playwright-core/cli.js install chromium --only-shell
+
+      - name: Check the committed offline app and the README example
+        run: |
+          python -B build.py --check
+          node cli.cjs examples/02-tube-bundle |
+            node -e "for (const bar of JSON.parse(require('node:fs').readFileSync(0)).layouts)
+              console.log(bar.stock_id, ...bar.placements.map(p => p.bounds.length))" > target/tube.txt
+          printf '%s\n' 'B-01 3597 1197 1197' 'B-02 2997 1797 1197' | diff -u - target/tube.txt
+          cat target/tube.txt
+          python -B verify.py --run node cli.cjs
+
+      - name: Rebuild WebAssembly and embed this runner's binary
+        run: |
+          export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/build/deps"
+          cargo build --lib --target wasm32-unknown-unknown --release --frozen
+          python -B build.py --wasm target/wasm32-unknown-unknown/release/cutstock.wasm
+
+      - name: Verify Rust, WebAssembly, layout replay and the extracted package
+        run: |
+          python -B tools/verify_candidate.py --out target/check-01 --target-dir target
+          python -B - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          with ZipFile("target/check-01/evaluation.zip") as archive:
+              for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"):
+                  if archive.read(name) != Path(name).read_bytes():
+                      raise SystemExit(f"Package differs from source for {name}")
+          PY
+
+      - name: Show the failing verification step
+        if: failure()
+        run: |
+          if [[ -f target/check-01/record.json ]]; then
+            python -B - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("target/check-01")
+          for step in json.loads((folder / "record.json").read_bytes())["steps"]:
+              if step.get("exit"):
+                  for line in (folder / (step["name"] + ".log")).read_text().splitlines()[-120:]:
+                      print("  |", line)
+          PY
+          fi
+
+      - name: Exercise the workspace and read-only panel in Chromium
+        run: |
+          node tests/studio.cjs
+          node tests/plugin-browser.cjs
+          node tests/render-time.cjs 3 target/render-smoke.json

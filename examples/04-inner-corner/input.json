@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "job_id": "LASER-04",
+  "process": "laser",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 1,
+    "kerf": 1,
+    "web": 1,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "S-4",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 100,
+      "width": 80,
+      "thickness": 6
+    }
+  ],
+  "parts": [
+    {
+      "id": "A",
+      "order": "WO-220",
+      "part": "Angle",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          98,
+          0
+        ],
+        [
+          98,
+          24
+        ],
+        [
+          32,
+          24
+        ],
+        [
+          32,
+          78
+        ],
+        [
+          0,
+          78
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "id": "B",
+      "order": "WO-220",
+      "part": "Insert",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          64,
+          0
+        ],
+        [
+          64,
+          52
+        ],
+        [
+          0,
+          52
+        ]
+      ],
+      "holes": []
+    }
+  ]
+}

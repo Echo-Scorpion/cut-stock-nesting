@@ -1,0 +1,6 @@
+{
+  "error": "Line A. A contour crosses or touches itself.",
+  "plan_only": true,
+  "status": "invalid",
+  "version": 1
+}

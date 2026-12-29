@@ -1,0 +1,122 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "LASER-04",
+  "layouts": [
+    {
+      "cuts": [],
+      "gross": 8000,
+      "kind": "full",
+      "length": 100,
+      "material": "A36",
+      "net": 7408,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 98,
+            "width": 78,
+            "x": 1,
+            "y": 1
+          },
+          "copy": 1,
+          "holes": [],
+          "line": "A",
+          "order": "WO-220",
+          "outline": [
+            [
+              1,
+              1
+            ],
+            [
+              99,
+              1
+            ],
+            [
+              99,
+              25
+            ],
+            [
+              33,
+              25
+            ],
+            [
+              33,
+              79
+            ],
+            [
+              1,
+              79
+            ]
+          ],
+          "part": "Angle",
+          "revision": "B"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 64,
+            "width": 52,
+            "x": 35,
+            "y": 27
+          },
+          "copy": 1,
+          "holes": [],
+          "line": "B",
+          "order": "WO-220",
+          "outline": [
+            [
+              35,
+              27
+            ],
+            [
+              99,
+              27
+            ],
+            [
+              99,
+              79
+            ],
+            [
+              35,
+              79
+            ]
+          ],
+          "part": "Insert",
+          "revision": "B"
+        }
+      ],
+      "stock_id": "S-4",
+      "thickness": 6,
+      "utilization_pct": 92.6,
+      "width": 80
+    }
+  ],
+  "plan_only": true,
+  "process": "laser",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "full_used": 1,
+    "gross": 8000,
+    "measure_unit": "mm²",
+    "net": 7408,
+    "placed": 2,
+    "remnants_used": 0,
+    "requested": 2,
+    "stock_used": 1,
+    "trim": 356,
+    "unplaced": 0,
+    "unused": 592,
+    "utilization_pct": 92.6
+  },
+  "unit": "mm",
+  "unplaced": [],
+  "version": 1
+}

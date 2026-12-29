@@ -1,0 +1,52 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "BAR-14",
+  "layouts": [],
+  "plan_only": true,
+  "process": "linear",
+  "search": {
+    "bar_nodes": 1,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "unplaced",
+  "stock_revision": "INV-42",
+  "summary": {
+    "cuts": 0,
+    "full_used": 0,
+    "gross": 0,
+    "measure_unit": "mm",
+    "net": 0,
+    "offcut_measure": 0,
+    "placed": 0,
+    "remnants_used": 0,
+    "requested": 2,
+    "saw_loss": 0,
+    "stock_used": 0,
+    "trim": 0,
+    "unplaced": 2,
+    "unused": 0,
+    "utilization_pct": null
+  },
+  "unit": "mm",
+  "unplaced": [
+    {
+      "copy": 1,
+      "line": "A",
+      "order": "WO-331",
+      "part": "Post",
+      "reason": "no_matching_stock",
+      "revision": "C"
+    },
+    {
+      "copy": 2,
+      "line": "A",
+      "order": "WO-331",
+      "part": "Post",
+      "reason": "no_matching_stock",
+      "revision": "C"
+    }
+  ],
+  "version": 1
+}

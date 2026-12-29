@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "job_id": "JET-05",
+  "process": "waterjet",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 1,
+    "kerf": 1,
+    "web": 1,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "S-5",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 100,
+      "width": 100,
+      "thickness": 6
+    }
+  ],
+  "parts": [
+    {
+      "id": "TG",
+      "order": "WO-220",
+      "part": "Gusset",
+      "revision": "B",
+      "qty": 2,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0,
+        180
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          92,
+          0
+        ],
+        [
+          0,
+          92
+        ]
+      ],
+      "holes": []
+    }
+  ]
+}

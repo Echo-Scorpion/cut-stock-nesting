@@ -1,0 +1,171 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "JET-16",
+  "layouts": [
+    {
+      "cuts": [],
+      "gross": 6000,
+      "kind": "full",
+      "length": 100,
+      "material": "A36",
+      "net": 3600,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 90,
+          "bounds": {
+            "length": 45,
+            "width": 40,
+            "x": 2,
+            "y": 2
+          },
+          "copy": 1,
+          "holes": [],
+          "line": "A",
+          "order": "WO-220",
+          "outline": [
+            [
+              47,
+              2
+            ],
+            [
+              47,
+              42
+            ],
+            [
+              2,
+              42
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "part": "Tab",
+          "revision": "B"
+        },
+        {
+          "angle": 90,
+          "bounds": {
+            "length": 45,
+            "width": 40,
+            "x": 50,
+            "y": 2
+          },
+          "copy": 2,
+          "holes": [],
+          "line": "A",
+          "order": "WO-220",
+          "outline": [
+            [
+              95,
+              2
+            ],
+            [
+              95,
+              42
+            ],
+            [
+              50,
+              42
+            ],
+            [
+              50,
+              2
+            ]
+          ],
+          "part": "Tab",
+          "revision": "B"
+        }
+      ],
+      "stock_id": "A-1",
+      "thickness": 6,
+      "utilization_pct": 60.0,
+      "width": 60
+    },
+    {
+      "cuts": [],
+      "gross": 6000,
+      "kind": "remnant",
+      "length": 100,
+      "material": "304",
+      "net": 4500,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 90,
+            "width": 50,
+            "x": 2,
+            "y": 2
+          },
+          "copy": 1,
+          "holes": [],
+          "line": "B",
+          "order": "WO-220",
+          "outline": [
+            [
+              2,
+              2
+            ],
+            [
+              92,
+              2
+            ],
+            [
+              92,
+              52
+            ],
+            [
+              2,
+              52
+            ]
+          ],
+          "part": "Brace",
+          "revision": "B"
+        }
+      ],
+      "stock_id": "A-2",
+      "thickness": 3,
+      "utilization_pct": 75.0,
+      "width": 60
+    }
+  ],
+  "plan_only": true,
+  "process": "waterjet",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "partial",
+  "stock_revision": "INV-42",
+  "summary": {
+    "full_used": 1,
+    "gross": 12000,
+    "measure_unit": "mm²",
+    "net": 8100,
+    "placed": 3,
+    "remnants_used": 1,
+    "requested": 4,
+    "stock_used": 2,
+    "trim": 1248,
+    "unplaced": 1,
+    "unused": 3900,
+    "utilization_pct": 67.5
+  },
+  "unit": "mm",
+  "unplaced": [
+    {
+      "copy": 1,
+      "line": "C",
+      "order": "WO-220",
+      "part": "Long",
+      "reason": "no_matching_stock",
+      "revision": "B"
+    }
+  ],
+  "version": 1
+}

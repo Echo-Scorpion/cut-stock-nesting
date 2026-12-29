@@ -1,0 +1,8 @@
+# Byte comparisons in the offline bundle and package checks require LF.
+/index.html text eol=lf
+/plugin/runtime.mjs text eol=lf
+/LICENSE text eol=lf
+/NOTICE text eol=lf
+/THIRD_PARTY_NOTICES.txt text eol=lf
+*.wasm binary
+*.png binary

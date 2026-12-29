@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security concern privately
+    url: https://github.com/Echo-Scorpion/cut-stock-nesting/security/advisories/new
+    about: Keep security details out of public issues. See the security policy if the form is unavailable.
+  - name: Check input formats and common errors
+    url: https://github.com/Echo-Scorpion/cut-stock-nesting/blob/main/.github/USAGE.md
+    about: Compare a job with a small example and check the planner’s response.

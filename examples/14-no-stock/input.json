@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "job_id": "BAR-14",
+  "process": "linear",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 0,
+    "kerf": 2,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [],
+  "parts": [
+    {
+      "id": "A",
+      "order": "WO-331",
+      "part": "Post",
+      "revision": "C",
+      "qty": 2,
+      "material": "A36",
+      "section": "SHS 50x50x3",
+      "length": 120
+    }
+  ]
+}

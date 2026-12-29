@@ -1,0 +1,5 @@
+id,order,part,revision,material,qty,unit,section,length
+A,WO-331,Long rail,C,A36,1,mm,SHS 50x50x3,3597
+B,WO-331,Side rail,C,A36,1,mm,SHS 50x50x3,2997
+C,WO-331,Cross rail,C,A36,1,mm,SHS 50x50x3,1797
+D,WO-332,Leg,C,A36,3,mm,SHS 50x50x3,1197

@@ -1,0 +1,44 @@
+name: Unexpected plan or application error
+description: Show how to reproduce a result with a small fictional job.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use only fictional jobs and cropped, reviewed screenshots.
+        Keep private drawings, order data, personal paths and credentials out of the report.
+        [Report security concerns privately](https://github.com/Echo-Scorpion/cut-stock-nesting/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the commit if known, OS and browser, Node.js or Rust version.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did this happen?
+      options:
+        - Offline workspace
+        - Node.js CLI or WebAssembly binding
+        - Native CLI or Rust library
+        - Import or export
+        - Read-only plugin
+        - Build, tests or documentation
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Name an example, list any edits and give the command or clicks. Include the process, unit and policy.
+      placeholder: Open Tube bundle, select Compare, then select Multi-pass.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+      description: Include the affected stock ID, line and copy or cut step when relevant. Explain the expected result.
+    validations:
+      required: true

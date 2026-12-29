@@ -1,0 +1,106 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "JET-05",
+  "layouts": [
+    {
+      "cuts": [],
+      "gross": 10000,
+      "kind": "full",
+      "length": 100,
+      "material": "A36",
+      "net": 8464,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 92,
+            "width": 92,
+            "x": 1,
+            "y": 1
+          },
+          "copy": 1,
+          "holes": [],
+          "line": "TG",
+          "order": "WO-220",
+          "outline": [
+            [
+              1,
+              1
+            ],
+            [
+              93,
+              1
+            ],
+            [
+              1,
+              93
+            ]
+          ],
+          "part": "Gusset",
+          "revision": "B"
+        },
+        {
+          "angle": 180,
+          "bounds": {
+            "length": 92,
+            "width": 92,
+            "x": 7,
+            "y": 1
+          },
+          "copy": 2,
+          "holes": [],
+          "line": "TG",
+          "order": "WO-220",
+          "outline": [
+            [
+              99,
+              93
+            ],
+            [
+              7,
+              93
+            ],
+            [
+              99,
+              1
+            ]
+          ],
+          "part": "Gusset",
+          "revision": "B"
+        }
+      ],
+      "stock_id": "S-5",
+      "thickness": 6,
+      "utilization_pct": 84.64,
+      "width": 100
+    }
+  ],
+  "plan_only": true,
+  "process": "waterjet",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "full_used": 1,
+    "gross": 10000,
+    "measure_unit": "mm²",
+    "net": 8464,
+    "placed": 2,
+    "remnants_used": 0,
+    "requested": 2,
+    "stock_used": 1,
+    "trim": 396,
+    "unplaced": 0,
+    "unused": 1536,
+    "utilization_pct": 84.64
+  },
+  "unit": "mm",
+  "unplaced": [],
+  "version": 1
+}

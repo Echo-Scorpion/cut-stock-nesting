@@ -1,0 +1,83 @@
+{
+  "review_version": 1,
+  "request": {
+    "version": 1,
+    "job_id": "RAIL-CHOICE",
+    "process": "linear",
+    "unit": "mm",
+    "demand_revision": "WO-18",
+    "stock_revision": "INV-42",
+    "policy": {
+      "edge": 1.5,
+      "kerf": 3,
+      "web": 0,
+      "prefer_remnants": true,
+      "search": "multi"
+    },
+    "stock": [
+      {
+        "id": "B-01",
+        "kind": "remnant",
+        "state": "available",
+        "material": "A36",
+        "length": 6000,
+        "section": "SHS 50x50x3"
+      },
+      {
+        "id": "B-02",
+        "kind": "full",
+        "state": "available",
+        "material": "A36",
+        "length": 3800,
+        "section": "SHS 50x50x3"
+      },
+      {
+        "id": "B-03",
+        "kind": "full",
+        "state": "available",
+        "material": "A36",
+        "length": 4100,
+        "section": "SHS 50x50x3"
+      }
+    ],
+    "parts": [
+      {
+        "id": "A",
+        "order": "WO-331",
+        "part": "Long rail",
+        "revision": "C",
+        "qty": 1,
+        "material": "A36",
+        "section": "SHS 50x50x3",
+        "length": 3597
+      }
+    ]
+  },
+  "settings": {
+    "stock_rules": [
+      {
+        "stock_id": "B-01",
+        "allowed_lines": [
+          "A"
+        ],
+        "cost_micros": 7000000
+      },
+      {
+        "stock_id": "B-02",
+        "allowed_lines": [
+          "A"
+        ],
+        "cost_micros": 8000000
+      },
+      {
+        "stock_id": "B-03",
+        "allowed_lines": [
+          "A"
+        ],
+        "cost_micros": 5000000
+      }
+    ],
+    "clamp_end": 10,
+    "currency": "USD"
+  }
+}

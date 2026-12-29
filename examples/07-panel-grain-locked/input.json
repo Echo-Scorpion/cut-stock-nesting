@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "job_id": "SAW-07",
+  "process": "panel",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 0,
+    "kerf": 3,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "P-1",
+      "kind": "full",
+      "state": "available",
+      "material": "Birch",
+      "length": 600,
+      "width": 400,
+      "thickness": 18
+    }
+  ],
+  "parts": [
+    {
+      "id": "P",
+      "order": "WO-844",
+      "part": "Face",
+      "revision": "D",
+      "qty": 1,
+      "material": "Birch",
+      "length": 380,
+      "width": 550,
+      "thickness": 18,
+      "angles": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "error": "Line A. Every hole must be strictly inside the outer ring and separate from other holes.",
+  "plan_only": true,
+  "status": "invalid",
+  "version": 1
+}

@@ -1,0 +1,178 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "TUBE-022",
+  "layouts": [
+    {
+      "cuts": [
+        {
+          "at": 3598.5,
+          "axis": "x",
+          "before": {
+            "length": 5997,
+            "x": 1.5
+          },
+          "kerf": 3,
+          "step": 1
+        },
+        {
+          "at": 4798.5,
+          "axis": "x",
+          "before": {
+            "length": 2397,
+            "x": 3601.5
+          },
+          "kerf": 3,
+          "step": 2
+        }
+      ],
+      "gross": 6000,
+      "kind": "full",
+      "length": 6000,
+      "material": "A36",
+      "net": 5991,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 3597,
+            "x": 1.5
+          },
+          "copy": 1,
+          "line": "A",
+          "order": "WO-331",
+          "part": "Long rail",
+          "revision": "C"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 1197,
+            "x": 3601.5
+          },
+          "copy": 1,
+          "line": "D",
+          "order": "WO-332",
+          "part": "Leg",
+          "revision": "C"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 1197,
+            "x": 4801.5
+          },
+          "copy": 2,
+          "line": "D",
+          "order": "WO-332",
+          "part": "Leg",
+          "revision": "C"
+        }
+      ],
+      "section": "SHS 50x50x3",
+      "stock_id": "B-01",
+      "utilization_pct": 99.85
+    },
+    {
+      "cuts": [
+        {
+          "at": 2998.5,
+          "axis": "x",
+          "before": {
+            "length": 5997,
+            "x": 1.5
+          },
+          "kerf": 3,
+          "step": 1
+        },
+        {
+          "at": 4798.5,
+          "axis": "x",
+          "before": {
+            "length": 2997,
+            "x": 3001.5
+          },
+          "kerf": 3,
+          "step": 2
+        }
+      ],
+      "gross": 6000,
+      "kind": "full",
+      "length": 6000,
+      "material": "A36",
+      "net": 5991,
+      "offcuts": [],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 2997,
+            "x": 1.5
+          },
+          "copy": 1,
+          "line": "B",
+          "order": "WO-331",
+          "part": "Side rail",
+          "revision": "C"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 1797,
+            "x": 3001.5
+          },
+          "copy": 1,
+          "line": "C",
+          "order": "WO-331",
+          "part": "Cross rail",
+          "revision": "C"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 1197,
+            "x": 4801.5
+          },
+          "copy": 3,
+          "line": "D",
+          "order": "WO-332",
+          "part": "Leg",
+          "revision": "C"
+        }
+      ],
+      "section": "SHS 50x50x3",
+      "stock_id": "B-02",
+      "utilization_pct": 99.85
+    }
+  ],
+  "plan_only": true,
+  "process": "linear",
+  "search": {
+    "bar_nodes": 24,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "cuts": 4,
+    "full_used": 2,
+    "gross": 12000,
+    "measure_unit": "mm",
+    "net": 11982,
+    "offcut_measure": 0,
+    "placed": 6,
+    "remnants_used": 0,
+    "requested": 6,
+    "saw_loss": 12,
+    "stock_used": 2,
+    "trim": 6,
+    "unplaced": 0,
+    "unused": 18,
+    "utilization_pct": 99.85
+  },
+  "unit": "mm",
+  "unplaced": [],
+  "version": 1
+}

@@ -1,0 +1,25 @@
+name: Planning or workflow improvement
+description: Explain a missing constraint, integration need or usability problem.
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional examples. Leave customer data, private drawings, personal information and credentials out of public issues.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What decision are you trying to make?
+      description: Describe the process, what you do today and where it falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example and expected behavior
+      description: Give a small case with units, relevant restrictions and a result someone else could check.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Cases that must keep working
+      description: Mention any partial plans, imports or existing API behavior that might be affected.

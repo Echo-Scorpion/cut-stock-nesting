@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "job_id": "METAL-09",
+  "process": "plasma",
+  "unit": "mm",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 5,
+    "kerf": 2,
+    "web": 2,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "PL-1",
+      "kind": "full",
+      "state": "held",
+      "material": "A36",
+      "length": 500,
+      "width": 300,
+      "thickness": 6
+    },
+    {
+      "id": "PL-2",
+      "kind": "full",
+      "state": "available",
+      "material": "A36",
+      "length": 500,
+      "width": 300,
+      "thickness": 8
+    }
+  ],
+  "parts": [
+    {
+      "id": "A",
+      "order": "WO-220",
+      "part": "Clip",
+      "revision": "B",
+      "qty": 1,
+      "material": "A36",
+      "thickness": 6,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          90,
+          0
+        ],
+        [
+          90,
+          45
+        ],
+        [
+          0,
+          45
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "id": "B",
+      "order": "WO-220",
+      "part": "Foot",
+      "revision": "B",
+      "qty": 1,
+      "material": "304",
+      "thickness": 6,
+      "angles": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "outline": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "holes": []
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "job_id": "PANEL-24",
+  "process": "panel",
+  "unit": "in",
+  "demand_revision": "WO-18",
+  "stock_revision": "INV-42",
+  "policy": {
+    "edge": 0.25,
+    "kerf": 0.125,
+    "web": 0,
+    "prefer_remnants": true,
+    "search": "multi"
+  },
+  "stock": [
+    {
+      "id": "P-1",
+      "kind": "remnant",
+      "state": "available",
+      "material": "Maple",
+      "length": 48,
+      "width": 24,
+      "thickness": 0.75
+    },
+    {
+      "id": "P-2",
+      "kind": "full",
+      "state": "available",
+      "material": "Maple",
+      "length": 96,
+      "width": 48,
+      "thickness": 0.75
+    }
+  ],
+  "parts": [
+    {
+      "id": "P1",
+      "order": "WO-844",
+      "part": "A",
+      "revision": "D",
+      "qty": 1,
+      "material": "Maple",
+      "length": 30,
+      "width": 20,
+      "thickness": 0.75,
+      "angles": [
+        0
+      ]
+    },
+    {
+      "id": "P2",
+      "order": "WO-844",
+      "part": "B",
+      "revision": "D",
+      "qty": 1,
+      "material": "Maple",
+      "length": 15,
+      "width": 20,
+      "thickness": 0.75,
+      "angles": [
+        0
+      ]
+    }
+  ]
+}

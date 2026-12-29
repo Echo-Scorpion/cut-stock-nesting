@@ -1,0 +1,129 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "PANEL-24",
+  "layouts": [
+    {
+      "cuts": [
+        {
+          "at": 20.25,
+          "axis": "y",
+          "before": {
+            "length": 47.5,
+            "width": 23.5,
+            "x": 0.25,
+            "y": 0.25
+          },
+          "kerf": 0.125,
+          "step": 1
+        },
+        {
+          "at": 30.25,
+          "axis": "x",
+          "before": {
+            "length": 47.5,
+            "width": 20,
+            "x": 0.25,
+            "y": 0.25
+          },
+          "kerf": 0.125,
+          "step": 2
+        },
+        {
+          "at": 45.375,
+          "axis": "x",
+          "before": {
+            "length": 17.375,
+            "width": 20,
+            "x": 30.375,
+            "y": 0.25
+          },
+          "kerf": 0.125,
+          "step": 3
+        }
+      ],
+      "gross": 1152,
+      "kind": "remnant",
+      "length": 48,
+      "material": "Maple",
+      "net": 900,
+      "offcuts": [
+        {
+          "length": 47.5,
+          "width": 3.375,
+          "x": 0.25,
+          "y": 20.375
+        },
+        {
+          "length": 2.25,
+          "width": 20,
+          "x": 45.5,
+          "y": 0.25
+        }
+      ],
+      "placements": [
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 30,
+            "width": 20,
+            "x": 0.25,
+            "y": 0.25
+          },
+          "copy": 1,
+          "line": "P1",
+          "order": "WO-844",
+          "part": "A",
+          "revision": "D"
+        },
+        {
+          "angle": 0,
+          "bounds": {
+            "length": 15,
+            "width": 20,
+            "x": 30.375,
+            "y": 0.25
+          },
+          "copy": 1,
+          "line": "P2",
+          "order": "WO-844",
+          "part": "B",
+          "revision": "D"
+        }
+      ],
+      "stock_id": "P-1",
+      "thickness": 0.75,
+      "utilization_pct": 78.13,
+      "width": 24
+    }
+  ],
+  "plan_only": true,
+  "process": "panel",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "complete",
+  "stock_revision": "INV-42",
+  "summary": {
+    "cuts": 3,
+    "full_used": 0,
+    "gross": 1152,
+    "measure_unit": "in²",
+    "net": 900,
+    "offcut_measure": 205.3125,
+    "placed": 2,
+    "remnants_used": 1,
+    "requested": 2,
+    "saw_loss": 10.9375,
+    "stock_used": 1,
+    "trim": 35.75,
+    "unplaced": 0,
+    "unused": 252,
+    "utilization_pct": 78.13
+  },
+  "unit": "in",
+  "unplaced": [],
+  "version": 1
+}

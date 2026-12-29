@@ -1,0 +1,49 @@
+{
+  "demand_revision": "WO-18",
+  "engine": "0.1.0",
+  "job_id": "METAL-09",
+  "layouts": [],
+  "plan_only": true,
+  "process": "plasma",
+  "search": {
+    "bar_nodes": 0,
+    "budget_reached": false,
+    "passes": 6
+  },
+  "status": "unplaced",
+  "stock_revision": "INV-42",
+  "summary": {
+    "full_used": 0,
+    "gross": 0,
+    "measure_unit": "mm²",
+    "net": 0,
+    "placed": 0,
+    "remnants_used": 0,
+    "requested": 2,
+    "stock_used": 0,
+    "trim": 0,
+    "unplaced": 2,
+    "unused": 0,
+    "utilization_pct": null
+  },
+  "unit": "mm",
+  "unplaced": [
+    {
+      "copy": 1,
+      "line": "A",
+      "order": "WO-220",
+      "part": "Clip",
+      "reason": "held_stock_only",
+      "revision": "B"
+    },
+    {
+      "copy": 1,
+      "line": "B",
+      "order": "WO-220",
+      "part": "Foot",
+      "reason": "no_matching_stock",
+      "revision": "B"
+    }
+  ],
+  "version": 1
+}
