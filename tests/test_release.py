@@ -125,8 +125,11 @@ class Release(unittest.TestCase):
                 path.parent.mkdir(exist_ok=True,parents=True)
                 path.write_text("synthetic",encoding="utf8")
             put("tests/studio.cjs")
+            put("tests/fixtures/single-sheets.json")
+            put("tests/fixtures/private-job.json")
+            put("tests/fixtures/single-sheets-copy.json")
             public=check.fingerprint()
-            self.assertEqual(set(public),{"tests/studio.cjs"})
+            self.assertEqual(set(public),{"tests/studio.cjs","tests/fixtures/single-sheets.json"})
             for option in ("study_controls","rehearse","host"):
                 with self.assertRaisesRegex(ValueError,"Missing optional"):
                     check.fingerprint(**{option:True})
@@ -140,19 +143,30 @@ class Release(unittest.TestCase):
                 with self.subTest(option=option):
                     self.assertEqual(set(check.fingerprint(**{option:True})),set(public)|extra)
 
+    def test_packaged_profile_modules_include_the_exact_rust_test_fixture(self):
+        from tools.release import ALLOWED
+        from tools.verify_candidate import fingerprint
+        required={"src/contact/support.rs","src/contact/support/bounds.rs",
+                  "src/contact/support/tests.rs","tests/fixtures/single-sheets.json"}
+        self.assertFalse(required-ALLOWED)
+        self.assertFalse(required-set(fingerprint()))
+        self.assertEqual({name for name in ALLOWED if name.startswith("tests/fixtures/")},
+                         {"tests/fixtures/single-sheets.json"})
+
     def test_offline_walkthrough_includes_inputs_images_and_license(self):
         from tools.release import ALLOWED, document
         from tools.verify_candidate import fingerprint
         checked=set(fingerprint())
         walkthrough=document("docs/examples.md").decode("utf8")
         for path in ("LICENSE","NOTICE","docs/examples.md","docs/studio.png","docs/bars.png",
-                     "docs/panels.png","samples/rail-choice.json"):
+                     "docs/panels.png","samples/rail-choice.json","samples/paired-rails.json"):
             with self.subTest(path=path):
                 self.assertIn(path,ALLOWED)
                 self.assertIn(path,checked)
                 if path.endswith(".png"):
                     self.assertIn(f"]({Path(path).name})",walkthrough)
         self.assertIn("](../samples/rail-choice.json)",walkthrough)
+        self.assertIn("](../samples/paired-rails.json)",walkthrough)
 
     def test_archive_includes_the_python_boundary_and_fictional_host(self):
         from tools.release import ALLOWED

@@ -42,6 +42,9 @@
 !/tests/
 /tests/*
 !/tests/*.rs
+!/tests/fixtures/
+/tests/fixtures/*
+!/tests/fixtures/single-sheets.json
 !/tests/*.py
 !/tests/*.cjs
 !/tests/*.test.mjs
@@ -79,6 +82,7 @@
 !/samples/panels-mm.csv
 !/samples/bracket-in.dxf
 !/samples/rail-choice.json
+!/samples/paired-rails.json
 
 # Exclude local tools and sensitive data at any depth.
 target/

@@ -1,0 +1,52 @@
+{
+  "review_version": 1,
+  "request": {
+    "version": 1,
+    "job_id": "RAIL-PAIR-33",
+    "process": "linear",
+    "unit": "mm",
+    "demand_revision": "D-33",
+    "stock_revision": "S-33",
+    "policy": {"edge":2,"kerf":1,"web":0,"prefer_remnants":false,"search":"multi"},
+    "stock": [
+      {"id":"RB-01","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-02","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-03","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-04","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-05","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-06","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-07","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-08","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-09","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-10","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-11","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-12","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-13","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-14","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-15","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-16","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-17","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-18","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-19","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-20","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-21","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-22","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-23","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-24","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-25","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-26","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-27","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-28","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-29","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-30","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-31","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-32","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028},
+      {"id":"RB-33","kind":"full","state":"available","material":"A36","section":"SHS 50x50x3","length":1028}
+    ],
+    "parts": [
+      {"id":"A","order":"WO-331","part":"Long rail","revision":"C","qty":33,"material":"A36","section":"SHS 50x50x3","length":399},
+      {"id":"B","order":"WO-332","part":"Short rail","revision":"B","qty":66,"material":"A36","section":"SHS 50x50x3","length":299}
+    ]
+  },
+  "settings": {"clamp_end":25}
+}

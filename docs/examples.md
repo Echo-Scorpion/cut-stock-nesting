@@ -24,6 +24,16 @@ Gross first uses 2,200 mm less stock but opens a full bar. The 203 mm difference
 
 ![Three different bar choices for one rail, with the 3,800 mm full bar selected and a 187 mm offcut](bars.png)
 
+### Fill 33 bars with two lengths
+
+Open [paired rails](../samples/paired-rails.json) and choose **Optimized**. This synthetic regression case uses the tube example’s section with two fictional work orders and 33 individually identified 1,028 mm bars. Each bar has 2 mm of trim at both ends and a 25 mm clamp allowance, leaving 999 mm.
+
+One 399 mm rail, two 299 mm rails and two 1 mm kerfs consume those 999 mm exactly. The last piece needs no separating cut. Look for **99 of 99 pieces on 33 bars, 66 cuts and zero offcuts**. The opened length is 33,924 mm. Net parts account for 32,901 mm, with 957 mm of trim and clamping and 66 mm of saw loss. Each order appears on every bar.
+
+In **Edit job JSON**, reduce the second quantity from 66 to 65. The shortened order still uses 33 bars and 66 cuts. The last bar now has a 299 mm candidate offcut. To check the original from a terminal, run `node cli.cjs --review samples/paired-rails.json`.
+
+As a separate check, reload the original job and change the state of `RB-09` to `held`. The planner can use just 32 bars. Look for 96 placements and three missing copies. Line A is short one long rail and line B is short two short rails. There is no placement on the held bar.
+
 ## Replay a guillotine cut
 
 Open the [cabinet panels](../examples/03-cabinet-panels/input.json), select **Saw cuts**, then choose step 3 and advance twice with **Next cut**. The optimized plan places nine pieces on one 2,440 × 1,220 mm sheet, with 13 cuts. At step 5 the highlighted cut is along Y at 1,073.2 mm, using a 3.2 mm kerf. The highlighted row identifies the live rectangle being split.

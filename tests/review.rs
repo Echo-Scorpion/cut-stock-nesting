@@ -500,6 +500,373 @@ fn repeated_bar_run_does_not_compare_every_pair_of_counts() {
 }
 
 #[test]
+fn identical_bars_use_the_best_eligible_prefix_without_a_count_table() {
+    // One exact end saves a cut. The other stock size spends a full kerf.
+    for (size, cuts) in [(29, 4), (30, 5)] {
+        let mut packet = repeat_bars(5, &[size; 4]);
+        packet["settings"] = json!({"currency":"USD","objective":"value","credit_bps":9997,
+            "min_drop_length":9,"stock_rules":[
+              {"stock_id":"B0","cost_micros":17},{"stock_id":"B1","cost_micros":10},
+              {"stock_id":"B2","cost_micros":19},{"stock_id":"B3","cost_micros":9}]});
+        let result = evaluate(&packet);
+        let plan = &result["plan"];
+        assert_eq!(plan["summary"]["placed"], 5);
+        assert_eq!(plan["summary"]["stock_used"], 2);
+        assert_eq!(plan["summary"]["cuts"], cuts);
+        let boards = plan["layouts"].as_array().unwrap();
+        for (id, count) in [("B3", 3), ("B1", 2)] {
+            let board = boards.iter().find(|row| row["stock_id"] == id).unwrap();
+            assert_eq!(board["placements"].as_array().unwrap().len(), count);
+        }
+        assert_eq!(plan["search"]["bar_nodes"], 0);
+        assert_eq!(result["gross_optimum_proven"], true);
+    }
+}
+
+#[test]
+fn two_credited_tails_can_beat_one_uncredited_short_tail() {
+    let mut packet = repeat_bars(2, &[8, 8]);
+    packet["request"]["parts"][0]["length"] = json!(2);
+    packet["settings"] = json!({"currency":"USD","objective":"value","credit_bps":10000,
+        "min_drop_length":5,"stock_rules":[
+          {"stock_id":"B0","cost_micros":8},{"stock_id":"B1","cost_micros":8}]});
+    let result = evaluate(&packet);
+    assert_eq!(result["plan"]["summary"]["stock_used"], 2);
+    assert_eq!(result["report"]["net_cost_micros"], "6");
+    assert_eq!(result["gross_optimum_proven"], false);
+}
+
+#[test]
+fn uniform_capacity_can_prove_a_shortfall_without_claiming_completion() {
+    let mut packet = repeat_bars(7, &[29; 3]);
+    packet["request"]["stock"][1]["state"] = json!("held");
+    let result = evaluate(&packet);
+    let plan = &result["plan"];
+    assert_eq!(plan["summary"]["placed"], 6);
+    assert_eq!(plan["unplaced"].as_array().unwrap().len(), 1);
+    assert_eq!(plan["unplaced"][0]["copy"], 7);
+    assert_eq!(plan["search"]["bar_nodes"], 0);
+    assert_eq!(result["gross_optimum_proven"], false);
+}
+
+fn two_rail_runs(first: (u32, u32), second: (u32, u32), bars: usize, length: u32) -> Value {
+    let mut input = repeat_bars(first.1, &vec![length; bars]);
+    input["request"]["parts"][0]["length"] = json!(first.0);
+    let mut rail = input["request"]["parts"][0].clone();
+    rail["id"] = json!("B");
+    rail["length"] = json!(second.0);
+    rail["qty"] = json!(second.1);
+    rail["order"] = json!("WO-332");
+    input["request"]["parts"].as_array_mut().unwrap().push(rail);
+    input
+}
+
+#[test]
+fn repeated_mixed_orders_share_every_bar_and_leave_only_the_last_tail() {
+    for short in [66, 65] {
+        let mut packet: Value =
+            serde_json::from_str(include_str!("../samples/paired-rails.json")).unwrap();
+        packet["request"]["parts"][1]["qty"] = json!(short);
+        let answer = evaluate(&packet);
+        let plan = &answer["plan"];
+        assert_eq!(answer["method"], "bar_patterns");
+        assert_eq!(answer["gross_optimum_proven"], true);
+        assert_eq!(plan["summary"]["placed"], 33 + short);
+        assert_eq!(plan["summary"]["cuts"], 66);
+        assert_eq!(plan["summary"]["trim"], 33 * 29);
+        assert_eq!(
+            plan["summary"]["offcut_measure"],
+            if short == 66 { 0 } else { 299 }
+        );
+        assert_eq!(plan["summary"]["stock_used"], 33);
+        for board in plan["layouts"].as_array().unwrap() {
+            let parts = board["placements"].as_array().unwrap();
+            assert_eq!(parts.iter().filter(|p| p["line"] == "A").count(), 1);
+        }
+    }
+}
+
+#[test]
+fn held_bar_withdraws_its_three_slots_and_names_each_missing_copy() {
+    let mut packet: Value =
+        serde_json::from_str(include_str!("../samples/paired-rails.json")).unwrap();
+    packet["request"]["stock"][8]["state"] = json!("held");
+    let answer = evaluate(&packet);
+    let plan = &answer["plan"];
+    assert_eq!(answer["method"], "bar_patterns");
+    assert_eq!(answer["gross_optimum_proven"], false);
+    assert_eq!(plan["summary"]["placed"], 96);
+    assert_eq!(plan["summary"]["stock_used"], 32);
+    assert_eq!(plan["summary"]["cuts"], 64);
+    assert!(plan["layouts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|b| b["stock_id"] != "RB-09"));
+    let missing: Vec<_> = plan["unplaced"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| (p["line"].as_str().unwrap(), p["copy"].as_u64().unwrap()))
+        .collect();
+    assert_eq!(missing, [("A", 33), ("B", 65), ("B", 66)]);
+}
+
+#[test]
+fn two_different_fill_patterns_can_share_a_final_credited_piece() {
+    let packet = two_rail_runs((1, 4), (2, 7), 3, 11);
+    let answer = evaluate(&packet);
+    assert_eq!(answer["method"], "bar_patterns");
+    assert_eq!(answer["plan"]["summary"]["cuts"], 9);
+    assert_eq!(answer["plan"]["summary"]["offcut_measure"], 6);
+    assert_eq!(answer["gross_optimum_proven"], true);
+
+    let mut priced = two_rail_runs((3, 2), (2, 3), 2, 9);
+    priced["settings"] = json!({"currency":"USD","objective":"value","credit_bps":9999,
+        "min_drop_length":2,"stock_rules":[
+          {"stock_id":"B0","cost_micros":9},{"stock_id":"B1","cost_micros":18}]});
+    let result = evaluate(&priced);
+    assert_eq!(result["method"], "bar_patterns");
+    assert_eq!(result["report"]["net_cost_micros"], "24");
+    assert_eq!(result["plan"]["summary"]["cuts"], 4);
+    assert_eq!(result["plan"]["layouts"][1]["stock_id"], "B1");
+    assert_eq!(result["plan"]["layouts"][1]["offcuts"][0]["length"], 2);
+
+    let mut packet = two_rail_runs((3, 1), (2, 1), 2, 9);
+    packet["settings"] = json!({"currency":"USD","objective":"value","credit_bps":10000,
+        "min_drop_length":5,"stock_rules":[
+          {"stock_id":"B0","cost_micros":9},{"stock_id":"B1","cost_micros":9}]});
+    let answer = evaluate(&packet);
+    assert_eq!(answer["plan"]["summary"]["stock_used"], 2);
+    assert_eq!(answer["report"]["net_cost_micros"], "7");
+    assert_eq!(answer["gross_optimum_proven"], false);
+}
+
+#[test]
+fn several_tails_cover_both_orders_and_only_the_extra_shorts_go_missing() {
+    for short in [76, 80] {
+        let mut packet: Value =
+            serde_json::from_str(include_str!("../samples/paired-rails.json")).unwrap();
+        packet["request"]["parts"][0]["qty"] = json!(23);
+        packet["request"]["parts"][1]["qty"] = json!(short);
+        let answer = evaluate(&packet);
+        let plan = &answer["plan"];
+        assert_eq!(plan["summary"]["placed"], 99);
+        assert_eq!(plan["summary"]["stock_used"], 33);
+        assert_eq!(plan["summary"]["cuts"], 76);
+        assert_eq!(plan["summary"]["offcut_measure"], 990);
+        assert_eq!(answer["gross_optimum_proven"], short == 76);
+        assert_eq!(plan["search"]["budget_reached"], false);
+        let missing: Vec<_> = plan["unplaced"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| (p["line"].as_str().unwrap(), p["copy"].as_u64().unwrap()))
+            .collect();
+        assert_eq!(missing, (77..=short).map(|i| ("B", i)).collect::<Vec<_>>());
+        let mut tails = 0;
+        for bar in plan["layouts"].as_array().unwrap() {
+            let parts = bar["placements"].as_array().unwrap();
+            assert_eq!(parts.len(), 3);
+            if parts.iter().any(|p| p["line"] == "A") {
+                assert_eq!(bar["offcuts"], json!([]));
+            } else {
+                tails += 1;
+                assert_eq!(bar["offcuts"][0]["length"], 99);
+            }
+        }
+        assert_eq!(tails, 10);
+    }
+}
+
+#[test]
+fn equal_length_revisions_share_a_pattern_only_on_their_own_bars() {
+    let mut packet: Value =
+        serde_json::from_str(include_str!("../samples/paired-rails.json")).unwrap();
+    let parts = packet["request"]["parts"].as_array_mut().unwrap();
+    parts[0]["qty"] = json!(20);
+    let mut other = parts[0].clone();
+    other["id"] = json!("C");
+    other["order"] = json!("WO-333");
+    other["revision"] = json!("D");
+    other["qty"] = json!(13);
+    parts.push(other);
+    let rules: Vec<_> = packet["request"]["stock"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+        .map(|(i, stock)| {
+            let long = if i < 13 { "C" } else { "A" };
+            json!({"stock_id":stock["id"],"allowed_lines":[long,"B"]})
+        })
+        .collect();
+    packet["settings"]["stock_rules"] = json!(rules);
+    let result = evaluate(&packet);
+    assert_eq!(result["plan"]["summary"]["placed"], 99);
+    assert_eq!(result["plan"]["summary"]["cuts"], 66);
+    assert_eq!(result["gross_optimum_proven"], true);
+    for board in result["plan"]["layouts"].as_array().unwrap() {
+        let id = board["stock_id"].as_str().unwrap();
+        let (long, order, revision) = if id <= "RB-13" {
+            ("C", "WO-333", "D")
+        } else {
+            ("A", "WO-331", "C")
+        };
+        let rails = board["placements"].as_array().unwrap();
+        let p = rails.iter().find(|p| p["line"] == long).unwrap();
+        assert_eq!(p["order"], order);
+        assert_eq!(p["revision"], revision);
+        assert_eq!(rails.iter().filter(|p| p["line"] == "B").count(), 2);
+    }
+
+    // Now only 19 bars permit A. No 99-piece layout is possible: three
+    // pieces per bar permit at most one long rail on each.
+    packet["settings"]["stock_rules"][13]["allowed_lines"] = json!(["C", "B"]);
+    let limited = evaluate(&packet);
+    let plan = &limited["plan"];
+    assert_eq!(plan["summary"]["placed"], 98);
+    assert_eq!(plan["unplaced"].as_array().unwrap().len(), 1);
+    // Keep all 33 long rails. Two A rails can share a bar, and a third
+    // short rail fits on the bar that cannot take the missing A.
+    assert_eq!(plan["unplaced"][0]["line"], "B");
+    assert_eq!(plan["unplaced"][0]["copy"], 66);
+    assert_eq!(plan["summary"]["net"], 32602);
+    assert_eq!(plan["summary"]["cuts"], 67);
+    assert_eq!(limited["gross_optimum_proven"], false);
+    for bar in plan["layouts"].as_array().unwrap() {
+        let banned = if bar["stock_id"].as_str().unwrap() <= "RB-14" {
+            "A"
+        } else {
+            "C"
+        };
+        assert!(bar["placements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p["line"] != banned));
+    }
+}
+
+#[test]
+fn gross_proof_survives_a_limited_credit_search() {
+    let mut packet: Value =
+        serde_json::from_str(include_str!("../samples/paired-rails.json")).unwrap();
+    packet["request"]["parts"][0]["qty"] = json!(23);
+    packet["request"]["parts"][1]["qty"] = json!(76);
+    let rules: Vec<_> = packet["request"]["stock"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| json!({"stock_id":s["id"],"cost_micros":1028}))
+        .collect();
+    packet["settings"] = json!({"currency":"USD","objective":"value",
+        "clamp_end":25,"credit_bps":5000,"stock_rules":rules});
+    let answer = evaluate(&packet);
+    // Net part length alone fits the gross length of 32 bars. No
+    // physical bar takes more than three rails, so 99 require 33.
+    let plan = &answer["plan"];
+    assert_eq!(plan["summary"]["placed"], 99);
+    assert_eq!(plan["summary"]["stock_used"], 33);
+    assert_eq!(plan["search"]["budget_reached"], true);
+    assert_eq!(answer["gross_optimum_proven"], true);
+    // Each of ten 99 mm tails earns 49 micro-units after rounding.
+    assert_eq!(answer["report"]["net_cost_micros"], "33434");
+}
+
+#[test]
+fn multiple_tails_can_be_necessary_even_at_the_copy_limit() {
+    // All occupied lengths are multiples of 35, at most 980 per bar.
+    // 256 * (140 + 105) = 64 * 980, attained by four of each per bar.
+    let packet = two_rail_runs((139, 256), (104, 256), 64, 999);
+    let answer = evaluate(&packet);
+    let plan = &answer["plan"];
+    assert_eq!(plan["summary"]["placed"], 512);
+    assert_eq!(plan["summary"]["stock_used"], 64);
+    assert_eq!(plan["summary"]["cuts"], 512);
+    assert_eq!(plan["summary"]["offcut_measure"], 64 * 19);
+    assert_eq!(answer["gross_optimum_proven"], true);
+    assert_eq!(plan["search"]["budget_reached"], false);
+    for bar in plan["layouts"].as_array().unwrap() {
+        assert_eq!(bar["offcuts"][0]["length"], 19);
+    }
+}
+
+#[test]
+fn a_tail_shorter_than_one_cut_can_defeat_the_aggregate_count_bound() {
+    // Each 5 mm bar accepts one 3 mm rail and a 2 mm kerf, but
+    // a 4 mm rail cannot be separated from the 1 mm remainder.
+    let mut packet = two_rail_runs((4, 1), (3, 2), 2, 5);
+    packet["request"]["policy"]["kerf"] = json!(2);
+    let answer = evaluate(&packet);
+    let plan = &answer["plan"];
+    assert_eq!(plan["summary"]["placed"], 2);
+    assert_eq!(plan["summary"]["stock_used"], 2);
+    assert_eq!(plan["summary"]["cuts"], 2);
+    assert_eq!(plan["unplaced"][0]["line"], "A");
+    assert_eq!(plan["search"]["budget_reached"], false);
+    assert_eq!(answer["gross_optimum_proven"], false);
+
+    // Now only the exact-end long rail fits. Leave the second bar closed.
+    packet["request"]["parts"][0]["length"] = json!(5);
+    packet["request"]["parts"][1]["length"] = json!(4);
+    let answer = evaluate(&packet);
+    let plan = &answer["plan"];
+    assert_eq!(plan["summary"]["placed"], 1);
+    assert_eq!(plan["summary"]["stock_used"], 1);
+    assert_eq!(plan["summary"]["cuts"], 0);
+    assert_eq!(plan["unplaced"][0]["line"], "B");
+    assert_eq!(plan["unplaced"][1]["line"], "B");
+}
+
+#[test]
+fn more_than_one_tail_still_compares_drop_thresholds_and_rounded_credits() {
+    // Packing 4 + 4 + 3 + 3 together would discard a two-unit tail.
+    // Another two-bar, five-cut split retains all eighteen units.
+    let mut packet = two_rail_runs((4, 2), (3, 3), 2, 20);
+    packet["settings"]["min_drop_length"] = json!(4);
+    let answer = evaluate(&packet);
+    let plan = &answer["plan"];
+    assert_eq!(plan["summary"]["placed"], 5);
+    assert_eq!(plan["summary"]["cuts"], 5);
+    assert_eq!(plan["summary"]["offcut_measure"], 18);
+    for bar in plan["layouts"].as_array().unwrap() {
+        assert!(bar["offcuts"][0]["length"].as_i64().unwrap() >= 4);
+    }
+
+    // With a 50% credit the three-unit tail on B0 and two on B1
+    // recover 4 + 3 micro-units. Swapping the tails recovers 2 + 4.
+    let mut priced = two_rail_runs((2, 1), (1, 3), 3, 15);
+    priced["request"]["policy"]["kerf"] = json!(3);
+    priced["request"]["policy"]["edge"] = json!(2);
+    priced["settings"] = json!({"currency":"USD","objective":"value","credit_bps":5000,
+        "handling_micros":1,"stock_rules":[
+            {"stock_id":"B0","cost_micros":40},{"stock_id":"B1","cost_micros":48},
+            {"stock_id":"B2","cost_micros":86}]});
+    let result = evaluate(&priced);
+    assert_eq!(result["report"]["net_cost_micros"], "83");
+    assert_eq!(result["plan"]["layouts"][0]["offcuts"][0]["length"], 3);
+    assert_eq!(result["plan"]["layouts"][1]["offcuts"][0]["length"], 2);
+}
+
+#[test]
+fn repeated_nonflush_bars_are_interchangeable_only_with_the_same_permissions() {
+    let packet = two_rail_runs((3, 4), (5, 2), 3, 10);
+    let answer = evaluate(&packet);
+    assert_eq!(answer["plan"]["summary"]["placed"], 6);
+    assert_eq!(answer["plan"]["summary"]["cuts"], 6);
+    assert_eq!(answer["method"], "bar_patterns");
+    assert_eq!(answer["gross_optimum_proven"], true);
+
+    let mut protected = two_rail_runs((3, 2), (2, 4), 2, 9);
+    protected["settings"]["stock_rules"] = json!([{"stock_id":"B1","allowed_lines":["A"]}]);
+    let answer = evaluate(&protected);
+    assert_ne!(answer["method"], "bar_patterns");
+    assert_eq!(answer["plan"]["summary"]["placed"], 5);
+    assert_eq!(answer["gross_optimum_proven"], false);
+}
+
+#[test]
 fn repeated_remnant_can_attain_the_gross_floor_above_a_shorter_bar() {
     let mut packet = repeat_bars(2, &[19, 9]);
     packet["request"]["policy"]["prefer_remnants"] = json!(true);
