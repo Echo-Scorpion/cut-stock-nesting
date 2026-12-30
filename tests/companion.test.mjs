@@ -189,6 +189,54 @@ for(const [label,change] of [
   });
 }
 
+for(const [problem,change] of [
+  ["duplicate ID with a conflicting hold",({verified:v})=>{
+    const ops=v.release.operations;
+    ops.push({...ops[0],state:"on_hold"});
+  }],
+  ["missing ID on both sides",({verified:v,mapping:m})=>{
+    delete v.release.operations[0].operation_id;
+    delete m.operation_id;
+  }],
+  ["blank ID on both sides",({verified:v,mapping:m})=>{
+    v.release.operations[0].operation_id=m.operation_id=" ";
+  }],
+  ["two ready operations with one ID",({verified:v})=>{
+    const ops=v.release.operations;
+    ops.push({...ops[0]});
+  }]
+]){
+  test("withdraws before planning on "+problem,async()=>{
+    const fixture=example();
+    const {host}=fixture;
+    let plans=0;
+    const run=host.review;
+    host.review=input=>{plans++;return run(input);};
+    const plug=connectCompanion(host);
+    try{
+      const current=await plug.pull(reference);
+      assert.equal(plug.current(),current);
+      change(fixture);
+      await assert.rejects(plug.pull(reference),/operation/i);
+      assert.equal(plug.current(),null);
+      assert.equal(plans,1);
+    }finally{plug.close();}
+  });
+}
+
+test("a different held operation does not block the selected in-progress cut",async()=>{
+  const {host,verified}=example();
+  const ops=verified.release.operations;
+  ops[0].state="in_progress";
+  ops.unshift({...ops[0],operation_id:"20",state:"on_hold"});
+  const plug=connectCompanion(host);
+  try{
+    const answer=await plug.pull(reference);
+    assert.equal(answer.source.operation_id,"10");
+    assert.equal(answer.review.plan.summary.placed,5);
+  }finally{plug.close();}
+});
+
 test("an operation hold during the second geometry read invalidates the pull",async()=>{
   const {host,verified}=example();
   const read=host.resolveCutList;

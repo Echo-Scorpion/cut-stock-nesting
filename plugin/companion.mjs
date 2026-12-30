@@ -115,8 +115,10 @@ function mapInput(packet,view,map) {
     map.release_id===release.release_id && map.assembly_revision===release.revision &&
     map.routing_revision===release.routing_revision && map.generation_id===view.generation_id &&
     map.policy_revision===view.policy_revision, 'The cut list, release, or stock generation changed.');
-  const op=release.operations.find(s=>s.operation_id===map.operation_id);
-  requireThat(op && ['ready','in_progress'].includes(op.state), 'The selected cutting operation is on hold or unavailable.');
+  const matches=text(map.operation_id) && Array.isArray(release.operations)
+    ? release.operations.filter(op=>op?.operation_id===map.operation_id) : [];
+  requireThat(matches.length===1, 'The cut list must identify exactly one release operation.');
+  requireThat(['ready','in_progress'].includes(matches[0].state), 'The selected cutting operation is on hold or unavailable.');
   requireThat(Array.isArray(map.lines) && Array.isArray(map.stock),'Provide approved cut geometry and measured stock.');
   requireThat(!map.settings || (!('stock_rules' in map.settings) && !('strategy' in map.settings)),
     'Provide stock authorization exactly once, on each measured piece.');
