@@ -10,6 +10,7 @@ use crate::{
 };
 
 mod counts;
+mod patterns;
 
 const UNASSIGNED: usize = usize::MAX;
 const LIMIT: usize = 100_000;
@@ -39,6 +40,15 @@ fn tail(free: i64, length: i64, kerf: i64) -> Option<i64> {
 }
 
 impl Job {
+    fn opened_length(&self, plan: &Plan) -> i128 {
+        plan.boards
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| !b.parts.is_empty())
+            .map(|(i, _)| self.gross(i))
+            .sum()
+    }
+
     fn bars_plan(&self, parts: &[(usize, u32)], assignment: &[usize]) -> Plan {
         let mut plan = self.blank();
         for (&(line, copy), &sheet) in parts.iter().zip(assignment) {
@@ -68,6 +78,57 @@ impl Job {
         plan
     }
 
+    // With the fewest possible bars and maximum flush endings, any e
+    // extra bars leave at most e * usable + our last tail in total. Even
+    // assigning credit to the highest prices first can refund at most
+    // those e prices plus our last credit. Individually rounded-down
+    // credits cannot exceed this bound. A positive uncredited last tail
+    // can break the argument, so allow full search in that case.
+    fn exact_tail_credit(&self, tail: i64) -> bool {
+        !self.economics.value_first
+            || self.economics.credit_bps == 0
+            || tail == 0
+            || tail >= self.economics.min_length
+    }
+
+    // The eligible bars are already in policy order. When filling one
+    // leaves no drop, use the cheapest prefix and concentrate unused slots
+    // on the last bar. This also maximizes the number of flush endings.
+    fn uniform_bars(
+        &self,
+        parts: &[(usize, u32)],
+        sheets: &[usize],
+        lengths: &[i64],
+        length: i64,
+    ) -> Option<(Plan, bool)> {
+        let &first = sheets.first()?;
+        let usable = lengths[first];
+        let gross = self.gross(first);
+        if sheets
+            .iter()
+            .any(|&i| lengths[i] != usable || self.gross(i) != gross)
+        {
+            return None;
+        }
+        let slots = capacity(usable, length, self.kerf) as usize;
+        let step = length + self.kerf;
+        let full = slots as i64 * step;
+        if slots == 0 || (full != usable && full != usable + self.kerf) {
+            return None;
+        }
+        let complete = parts.len().div_ceil(slots) <= sheets.len();
+        let last = parts.len() % slots;
+        if complete && last > 0 && !self.exact_tail_credit(usable - last as i64 * step) {
+            return None;
+        }
+        let assignment: Vec<_> = (0..parts.len())
+            .map(|i| sheets.get(i / slots).copied().unwrap_or(UNASSIGNED))
+            .collect();
+        let mut plan = self.bars_plan(parts, &assignment);
+        plan.passes = 1;
+        Some((plan, complete))
+    }
+
     // All copies in a run have the same length and exactly the same
     // eligible stock. At each quantity retain the best ranked allocation.
     // A second scalar table computes the true gross minimum even when price
@@ -95,6 +156,9 @@ impl Job {
                 return (plan, "bar_counts", true);
             }
         }
+        if let Some((plan, complete)) = self.uniform_bars(parts, sheets, lengths, length) {
+            return (plan, "bar_counts", complete);
+        }
         let mut chosen = vec![vec![0u16; n + 1]; sheets.len()];
         let mut best = vec![None; n + 1];
         let mut minimum = vec![i128::MAX; n + 1];
@@ -115,7 +179,7 @@ impl Job {
                 increments.push(self.rank_bar(id, next, cuts));
                 rest = next;
             }
-            let gross = self.gross2(id);
+            let gross = self.gross(id);
             nodes += counts::advance(
                 self,
                 id,
@@ -145,14 +209,7 @@ impl Job {
         let mut plan = self.bars_plan(parts, &assignment);
         plan.passes = 1;
         plan.nodes = nodes;
-        let gross = plan
-            .boards
-            .iter()
-            .enumerate()
-            .filter(|(_, b)| !b.parts.is_empty())
-            .map(|(i, _)| self.gross2(i))
-            .sum::<i128>();
-        let proven = reachable == n && minimum[n] == gross;
+        let proven = reachable == n && minimum[n] == self.opened_length(&plan);
         (plan, "bar_counts", proven)
     }
 }
@@ -169,6 +226,57 @@ struct Matching {
 }
 
 impl Matching {
+    // A capacity is a physical quota on a particular bar. Pieces in one
+    // call have the same length, but can have different orders, revisions
+    // and eligibility. Every line is present in full, in copy order.
+    fn assign(
+        job: &Job,
+        parts: &[(usize, u32)],
+        bars: &[usize],
+        free: Vec<u32>,
+        assignment: &mut [usize],
+    ) -> usize {
+        let mut flow = Self {
+            free,
+            used: vec![vec![0; job.parts.len()]; job.stocks.len()],
+            choices: vec![vec![]; job.parts.len()],
+            occupants: vec![0; job.stocks.len()],
+        };
+        let mut lines: Vec<_> = parts
+            .iter()
+            .filter_map(|&(line, copy)| (copy == 1).then_some(line))
+            .collect();
+        for &line in &lines {
+            flow.choices[line].extend(bars.iter().copied().filter(|&id| job.allows(id, line)));
+        }
+        lines.sort_by_key(|&line| flow.choices[line].len());
+        let mut placed = 0;
+        for line in lines {
+            let mut left = job.request.parts[line].qty;
+            while left > 0 {
+                let qty = flow.augment(line, left, &mut 0, &mut 0);
+                if qty == 0 {
+                    break;
+                }
+                left -= qty;
+                placed += qty as usize;
+            }
+        }
+        assignment.fill(UNASSIGNED);
+        let mut k = 0;
+        while k < parts.len() {
+            let line = parts[k].0;
+            let end = k + job.request.parts[line].qty as usize;
+            for &id in bars {
+                let n = flow.used[id][line] as usize;
+                assignment[k..k + n].fill(id);
+                k += n;
+            }
+            k = end;
+        }
+        placed
+    }
+
     fn augment(&mut self, line: usize, want: u32, seen: &mut u128, bars: &mut u64) -> u32 {
         *seen |= 1u128 << line;
         for &id in &self.choices[line] {
@@ -221,16 +329,11 @@ fn capacity(free: i64, length: i64, kerf: i64) -> u32 {
 impl Assignment<'_> {
     fn allocate_slots(&self, by_rate: bool) -> Plan {
         let length = self.job.parts[0].shapes[0].w;
-        let mut flow = Matching {
-            free: self
-                .lengths
-                .iter()
-                .map(|&len| capacity(len, length, self.job.kerf))
-                .collect(),
-            used: vec![vec![0; self.job.parts.len()]; self.lengths.len()],
-            choices: vec![vec![]; self.job.parts.len()],
-            occupants: vec![0; self.lengths.len()],
-        };
+        let free: Vec<_> = self
+            .lengths
+            .iter()
+            .map(|&len| capacity(len, length, self.job.kerf))
+            .collect();
         let mut bars = self.sheets.clone();
         if by_rate {
             let cost = |id: usize| {
@@ -243,7 +346,7 @@ impl Assignment<'_> {
                 }
             };
             let fresh = |id: usize| self.job.stock_priority(id).0;
-            let slots = |id: usize| i128::from(flow.free[id]).min(self.parts.len() as i128);
+            let slots = |id: usize| i128::from(free[id]).min(self.parts.len() as i128);
             bars.sort_by(|&a, &b| {
                 fresh(a)
                     .cmp(&fresh(b))
@@ -251,33 +354,8 @@ impl Assignment<'_> {
                     .then_with(|| slots(b).cmp(&slots(a)))
             });
         }
-        let mut lines: Vec<_> = (0..self.job.parts.len()).collect();
-        for &line in &lines {
-            flow.choices[line].extend(bars.iter().copied().filter(|&id| self.job.allows(id, line)));
-        }
-        lines.sort_by_key(|&line| flow.choices[line].len());
-        for line in lines {
-            let mut left = self.job.request.parts[line].qty;
-            while left > 0 {
-                let qty = flow.augment(line, left, &mut 0, &mut 0);
-                if qty == 0 {
-                    break;
-                }
-                left -= qty;
-            }
-        }
         let mut assignment = vec![UNASSIGNED; self.parts.len()];
-        let mut k = 0;
-        while k < self.parts.len() {
-            let line = self.parts[k].0;
-            let end = k + self.job.request.parts[line].qty as usize;
-            for &id in &bars {
-                let n = flow.used[id][line] as usize;
-                assignment[k..k + n].fill(id);
-                k += n;
-            }
-            k = end;
-        }
+        Matching::assign(self.job, &self.parts, &bars, free, &mut assignment);
         self.job.bars_plan(&self.parts, &assignment)
     }
     fn accept(&mut self, missing: usize, gross: i128, lost: i128, cuts: usize) {
@@ -403,6 +481,18 @@ impl Job {
         {
             return self.bar_counts(&parts, &sheets, &lengths);
         }
+        let patterns = if common_length {
+            None
+        } else {
+            match self.paired_bars(&parts, &sheets, &lengths) {
+                Some((plan, true)) => {
+                    let complete = plan.missing.is_empty();
+                    return (plan, "bar_patterns", complete);
+                }
+                Some((plan, false)) => Some(plan),
+                None => None,
+            }
+        };
         let mut left = lengths.clone();
         let mut assignment = vec![UNASSIGNED; parts.len()];
         let mut gross = 0i128;
@@ -453,6 +543,24 @@ impl Job {
         }
         let exhausted = !exact || search.nodes >= LIMIT;
         let mut passes = 1;
+        // A two-length witness proves the minimum gross for a complete
+        // order even when rounded prices or retained drops need comparison.
+        // Do not charge table transitions to the residual search budget.
+        let compare_drops = patterns.is_some();
+        let mut gross_floor = None;
+        if let Some(mut candidate) = patterns {
+            passes += candidate.passes;
+            search.nodes += std::mem::take(&mut candidate.nodes);
+            if candidate.missing.is_empty() {
+                gross_floor = Some(self.opened_length(&candidate));
+            }
+            let score = self.rank(&candidate);
+            if score < search.best_score {
+                method = "bar_patterns";
+                search.best_score = score;
+                search.best = candidate;
+            }
+        }
         if exhausted && common_length {
             // Maximize the number of legal copies even beyond the exact
             // cost search's budget. Matching does not certify minimum cost.
@@ -469,7 +577,8 @@ impl Job {
         }
         // A gross floor does not settle price or the number of full bars.
         if exhausted
-            && (self.economics.value_first
+            && (compare_drops
+                || self.economics.value_first
                 || self.request.policy.prefer_remnants
                 || !self.at_floor(&search.best))
         {
@@ -484,16 +593,11 @@ impl Job {
         best.passes = passes;
         best.nodes += search.nodes;
         best.limited |= exhausted;
-        let optimum = !exhausted
-            && best.missing.is_empty()
-            && best
-                .boards
-                .iter()
-                .enumerate()
-                .filter(|(_, b)| !b.parts.is_empty())
-                .map(|(i, _)| self.gross(i))
-                .sum::<i128>()
-                == search.least_full_gross;
+        if !exhausted {
+            gross_floor = Some(search.least_full_gross);
+        }
+        let optimum = best.missing.is_empty()
+            && gross_floor.is_some_and(|floor| self.opened_length(&best) == floor);
         (best, method, optimum)
     }
 }

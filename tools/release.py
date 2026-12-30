@@ -20,8 +20,9 @@ import build
 BIN = "nest-plan.exe" if os.name == "nt" else "nest-plan"
 MANIFEST = "MANIFEST.json"
 SOURCES = """
-    contact contact/boundary contact/pairs contact/repair curves engine geometry lib
-    linear linear/counts main model output panels profile report review saw slicing solver stocksets surface
+    contact contact/boundary contact/pairs contact/repair
+    contact/support contact/support/bounds contact/support/tests curves engine geometry lib
+    linear linear/counts linear/patterns main model output panels profile report review saw slicing solver stocksets surface
 """.split()
 INPUTS = ("01-plasma-frame", "02-tube-bundle", "03-cabinet-panels", "04-inner-corner")
 DOCS = ("SPEC.md", "docs/review.md", "docs/examples.md", "plugin/README.md")
@@ -32,7 +33,9 @@ PAYLOAD = (
     "plugin/companion.d.mts", "plugin/companion.mjs", "plugin/panel.d.mts",
     "plugin/panel.mjs", "plugin/runtime.mjs", "plugin/worker.mjs",
     "plugin/demo/index.html", "plugin/demo/demo.mjs", "plugin/demo/fictional.mjs",
-    "samples/tube-mm.csv", "samples/rail-choice.json", "samples/panels-mm.csv", "expected/11-no-final-kerf.json",
+    "tests/fixtures/single-sheets.json",
+    "samples/tube-mm.csv", "samples/rail-choice.json", "samples/paired-rails.json",
+    "samples/panels-mm.csv", "expected/11-no-final-kerf.json",
     *(f"src/{name}.rs" for name in SOURCES),
     *(f"examples/{name}/input.json" for name in INPUTS),
 )
@@ -220,6 +223,15 @@ def exercise(data):
             verify_rail(choice, stock, gross, utilization, cost)
             if decode(["node", "cli.cjs", "--review", "-"], body) != [choice]:
                 raise ValueError(f"Packaged Node and native rail choices differ for {mode}.")
+        paired = "samples/paired-rails.json"
+        rails, = decode([native, "--review", paired])
+        summary = rails["plan"]["summary"]
+        if (rails["plan_only"] is not True or rails["gross_optimum_proven"] is not True
+                or (summary["placed"], summary["stock_used"], summary["cuts"],
+                    summary["offcut_measure"]) != (99, 33, 66, 0)):
+            raise ValueError("Paired rails no longer fill all 33 bars.")
+        if decode(["node", "cli.cjs", "--review", paired]) != [rails]:
+            raise ValueError("Packaged Node and native two-length bar results differ.")
         demo = subprocess.check_output(
             [sys.executable, "-B", "erp_preview.py", "examples/02-tube-bundle", "--native", native],
             cwd=base, timeout=120, text=True)

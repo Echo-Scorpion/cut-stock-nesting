@@ -16,11 +16,13 @@ sys.path.insert(0,str(ROOT))
 from tools.release import ALLOWED, BIN, require_binaries, spellings, verify
 SUFFIX = ".exe" if os.name == "nt" else ""
 SOURCES = ("Cargo.toml","Cargo.lock","LICENSE","NOTICE","src/**/*.rs","tests/*.rs","tests/*.py","tests/*.cjs",
+           "tests/fixtures/single-sheets.json",
            "tests/*.test.mjs","tools/*.py","tools/DISTRIBUTION.md","web/*.js","web/*.html","web/*.css",
            "plugin/demo/*.mjs","plugin/demo/index.html",
            "plugin/*.mjs","plugin/*.mts","plugin/README.md","build.py","verify.py","cli.cjs",
            "erp_preview.py","examples/*/input.json","expected/*.json","samples/tube-mm.csv",
            "samples/panels-mm.csv","samples/bracket-in.dxf","samples/rail-choice.json",
+           "samples/paired-rails.json",
            "benchmarks/*.py","THIRD_PARTY_NOTICES.txt",
            "docs/review.md","docs/examples.md","docs/studio.png","docs/bars.png","docs/panels.png",
            "SPEC.md","index.html","web/cutstock.wasm")

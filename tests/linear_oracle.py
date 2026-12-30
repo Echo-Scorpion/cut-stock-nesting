@@ -137,6 +137,99 @@ def runs():
         yield packet
 
 
+def mixed_runs():
+    """Two lengths with multiple orders, exact ends, leftovers and stock restrictions."""
+    rng=Random(53702)
+    for i,packet in enumerate(jobs(72,seed=72213)):
+        j,s=packet["request"],packet["settings"]
+        edge=ticks(j["policy"]["edge"])
+        k=ticks(j["policy"]["kerf"])
+        margin=2*edge+ticks(s["clamp_end"])
+        a,b=rng.randint(27,41),rng.randint(7,21)
+        # Two 1+2 bars. Every other job leaves one short piece out.
+        j["parts"]=j["parts"][:2]
+        j["parts"][0].update(length=a/1000,qty=2)
+        j["parts"][1].update(length=b/1000,qty=4-i%2)
+        if i%3==0:
+            j["parts"][0]["qty"]=1
+            j["parts"].append(dict(j["parts"][0],id="P-X",revision="C",order="WO-X"))
+        j["stock"]=[]
+        s["stock_rules"]=[]
+        s["min_drop_length"]=rng.choice([0,b,b+1])/1000
+        for n in range(3):
+            j["stock"].append(dict(id=f"S{n}",kind=rng.choice(["full","remnant"]),
+                state="held" if n==2 and i%3==0 else "available",material="A",section="25 SQ",
+                length=(margin+a+2*b+2*k)/1000))
+            allowed=[row["id"] for row in j["parts"]]
+            if n==1 and i%5==2:
+                allowed.pop()
+            s["stock_rules"].append(dict(stock_id=f"S{n}",allowed_lines=allowed,
+                cost_micros=rng.choice([0,5,63,7919,9007199254740991])))
+        yield packet
+
+
+def two_length_orders():
+    """Unrestricted equal bars, including inexact fills and price-sensitive tails."""
+    rng=Random(197017)
+    for i,packet in enumerate(jobs(160,seed=33191)):
+        job,s=packet["request"],packet["settings"]
+        k=ticks(job["policy"]["kerf"])
+        trim=2*ticks(job["policy"]["edge"])+ticks(s["clamp_end"])
+        a,b=rng.randint(11,24),rng.randint(2,10)
+        job["parts"]=job["parts"][:2]
+        for part,length in zip(job["parts"],[a,b],strict=True):
+            part.update(length=length/1000,qty=rng.randint(1,3))
+        if i%5==0:
+            job["parts"].reverse()
+        if i%7==0 and job["parts"][0]["qty"]>1:
+            job["parts"][0]["qty"]-=1
+            job["parts"].append(dict(job["parts"][0],id="X",order="W-X",revision="B",qty=1))
+        usable=rng.choice([a,a+b+k,a+2*b+2*k,a+k+rng.randint(0,24),b+k+rng.randint(0,10)])
+        s["min_drop_length"]=rng.choice([0,0,0,1,k,b,a,usable])/1000
+        job["stock"]=[]
+        s["stock_rules"]=[]
+        for n in range(3):
+            job["stock"].append(dict(id=f"S{n}",kind=rng.choice(["full","remnant"]),
+                state="held" if n==1 and i%4==1 else "available",material="A",section="25 SQ",
+                length=(trim+usable)/1000))
+            s["stock_rules"].append(dict(stock_id=f"S{n}",allowed_lines=[p["id"] for p in job["parts"]],
+                cost_micros=rng.choice([0,1,7,51,12479,9007199254740991])))
+        yield packet
+
+
+def uniform_runs():
+    """Use equal usable lengths, with varied prices, ends, trim and credit cliffs."""
+    rng=Random(13319)
+    for i,packet in enumerate(jobs(160,seed=41444)):
+        job,s=packet["request"],packet["settings"]
+        job["parts"]=job["parts"][:2]
+        k=ticks(job["policy"]["kerf"])
+        margin=2*ticks(job["policy"]["edge"])+ticks(s["clamp_end"])
+        length=rng.randint(2,25)
+        capacity=rng.randint(2,18)
+        step=length+k
+        usable=step*capacity-(k if i%4 in (0,1) else 0)
+        count=rng.randint(2,3*capacity+2)
+        for p,q in zip(job["parts"],[count//2,count-count//2],strict=True):
+            p.update(length=length/1000,qty=q)
+        job["stock"]=[]
+        s["stock_rules"]=[]
+        s["credit_bps"]=rng.choice([0,5000,9911,9999,10000])
+        s["handling_micros"]=rng.choice([0,0,1,7])
+        remainder=count%capacity
+        tail=usable-remainder*step if remainder else 0
+        minimum=rng.choice([0,tail,tail+1,usable])
+        s["min_drop_length"]=minimum/1000
+        for b in range(3):
+            job["stock"].append(dict(id=f"S{b}",kind=rng.choice(["full","remnant"]),
+                  state="available",length=(usable+margin)/1000,material="A",section="25 SQ"))
+            s["stock_rules"].append(dict(stock_id=f"S{b}",cost_micros=rng.choice(
+                  [0,1,7,13,10007,9007199254740991]),allowed_lines=[p["id"] for p in job["parts"]]))
+        direct=(s["objective"]=="material" or not s["credit_bps"] or count>=capacity*3
+                or not remainder or tail>=minimum)
+        yield packet,direct
+
+
 def check_run(packet,answer):
     """Enumerate all triples meeting the independent maximum piece count."""
     job,s=packet["request"],packet["settings"]
@@ -274,3 +367,54 @@ if __name__=="__main__":
     for packet,answer in zip(repeated,replies,strict=True):
         check_run(packet,answer)
     print(len(replies),"long tube runs matched exhaustive three-bar allocations and prices.")
+    uniform=list(uniform_runs())
+    replies=batch([sys.argv[1],"--review-lines"],[packet for packet,_ in uniform])
+    direct_count=0
+    for (packet,direct),answer in zip(uniform,replies,strict=True):
+        check_run(packet,answer)
+        if direct:
+            direct_count+=1
+            assert answer["plan"]["search"]["bar_nodes"]==0,packet["request"]["job_id"]
+    print(len(replies),"equal-stock runs matched independent prices and layouts.",direct_count,
+          "needed no count search.")
+    mixed=list(mixed_runs())
+    replies=batch([sys.argv[1],"--review-lines"],mixed)
+    direct=0
+    for packet,answer in zip(mixed,replies,strict=True):
+        evaluate(packet,answer)
+        if answer["method"]=="bar_patterns":
+            direct+=1
+            assert answer["gross_optimum_proven"] and not answer["plan"]["unplaced"]
+    assert 30<=direct<len(mixed),direct
+    print(len(replies),"two-length runs matched exhaustive allocations.",direct,"used flush patterns.")
+    # Keep only one bar available. Independently compare every omission,
+    # including jobs where the best shortfall favors the shorter run.
+    for packet in mixed:
+        for bar in packet["request"]["stock"][1:]:
+            bar["state"]="held"
+    partial=batch([sys.argv[1],"--review-lines"],mixed)
+    proven_patterns=0
+    for packet,answer in zip(mixed,partial,strict=True):
+        assert not evaluate(packet,answer)
+        assert not answer["gross_optimum_proven"] and answer["plan"]["unplaced"]
+        proven_patterns+=answer["method"]=="bar_patterns"
+    assert proven_patterns>0
+    print(len(partial),"held-stock cases matched exact shortfalls.",proven_patterns,
+          "reached the copy and length bounds with patterns.")
+    orders=list(two_length_orders())
+    replies=batch([sys.argv[1],"--review-lines"],orders)
+    table=partial_table=0
+    for packet,answer in zip(orders,replies,strict=True):
+        full=evaluate(packet,answer)
+        plan=answer["plan"]
+        settings=packet["settings"]
+        if (settings["objective"]=="material" or not settings["credit_bps"]) and not settings["min_drop_length"]:
+            assert answer["method"]=="bar_patterns"
+            assert answer["gross_optimum_proven"]==full
+            assert not plan["search"]["budget_reached"]
+            if plan["search"]["bar_nodes"]:
+                table+=1
+                partial_table+=not full
+    assert 0<partial_table<table,(partial_table,table)
+    print(len(orders),"two-length orders matched exhaustive allocation, retention and pricing.",
+          table,"direct count tables including",partial_table,"shortfalls.")

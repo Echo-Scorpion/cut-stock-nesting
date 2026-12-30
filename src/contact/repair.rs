@@ -374,6 +374,19 @@ pub(super) fn repair(
     catalog: &mut Catalog,
     cutoff: Option<Cost>,
 ) -> (Option<Plan>, usize, bool) {
+    repair_with(job, caches, catalog, cutoff, 12, super::support::propose)
+}
+
+// A short first pass can be forced by a unit test to observe an actual
+// probe miss and the continuation of the same search with a deeper budget.
+pub(super) fn repair_with(
+    job: &Job,
+    caches: &mut [Option<Contacts>; 2],
+    catalog: &mut Catalog,
+    cutoff: Option<Cost>,
+    shallow: usize,
+    mut probe: impl FnMut(&Job, &Contacts, Cost, usize) -> Option<Plan>,
+) -> (Option<Plan>, usize, bool) {
     let consider = |cost: Cost| cost.relevant(cutoff);
     if !catalog.targets.iter().any(|&(c, _)| consider(c)) {
         return (None, 0, false);
@@ -487,6 +500,9 @@ pub(super) fn repair(
         partitions.push((cost, part));
     }
 
+    // Require a joint floor in the unpruned catalog. The optional witness
+    // must never promote a target or remove a fallback assignment.
+    let single = super::support::target(job, catalog, cutoff);
     catalog.targets.retain(|(_, m)| !impossible.contains(m));
     if cutoff.is_none() {
         // First repair the shortfall on the least constrained assignment.
@@ -502,11 +518,29 @@ pub(super) fn repair(
     let mut interrupted = false;
     for (budget, share) in [
         (0, false),
-        (12, false),
+        (shallow, false),
         (64, false),
         (384, true),
         (384, false),
     ] {
+        if budget == 64 {
+            // Keep the cheap column and shallow passes ahead of this probe.
+            // A miss has no effect on caches, node allowances or dominance.
+            if let Some((cost, id)) = single.filter(|&(cost, id)| {
+                goal.is_none_or(|g| cost < g) && !impossible.contains(&(1_u64 << id))
+            }) {
+                if let Some(witness) = search.caches[0]
+                    .as_ref()
+                    .and_then(|cache| probe(job, cache, cost, id))
+                {
+                    return (
+                        Some(witness),
+                        search.nodes,
+                        limited || search.nodes >= MAX_NODES,
+                    );
+                }
+            }
+        }
         if budget == 384 && !share && !interrupted {
             break;
         }

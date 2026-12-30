@@ -65,7 +65,8 @@ When both proposals cover every copy, the comparison can show the stock differen
 
 | `method` | How it searches | Limits to keep in mind |
 | --- | --- | --- |
-| `bar_counts` | For repeated lengths eligible on the same bars, keep the best allocation at each copy count. A second calculation tracks minimum gross separately from price. | A short positive remainder below one kerf is illegal. Exact end fits need no saw cut. |
+| `bar_counts` | Use a direct allocation on equal bars when filling each bar leaves no tail and the credit bound holds. Otherwise compare allocations by copy count and track minimum gross separately. | A short positive remainder below one kerf is illegal. Exact end fits need no saw cut. |
+| `bar_patterns` | Combine two lengths on equal bars, then match each copy to an eligible physical slot. Compare the number of bars and the end cuts, including layouts with several offcuts. | If restrictions prevent a full match or if prices or retention thresholds can change the ranking, the planner also compares other searches. |
 | `residual_search` | Assign copies to eligible bar tails, tracking cuts and remaining length. | The exact phase visits at most 100,000 nodes, with up to 64 copies and 16 relevant bars. |
 | `residual_fit` or `bar_matching` | Start from a feasible assignment. Equal lengths with different line restrictions can also use a capacity matching search. | Matching can improve coverage without proving a minimum cost. |
 | `grouped_strips` or `slicing_patterns` | Try rows and columns, then build cut trees for small jobs. A pattern tracks possible sizes, kerf, stages, cuts and travel. | Slicing considers up to 12 copies, 1,536 count combinations and 1.2 million pattern pairs. It skips price ranking with retained-drop credit. |
@@ -76,6 +77,12 @@ When both proposals cover every copy, the comparison can show the stock differen
 The method names the selected plan. `plan.search.budget_reached` describes search limits separately. A limit can be reached even when an independent lower bound already proves minimum gross. For examples, see the [bar policy comparison](bars.png) and [cabinet cut replay](panels.png).
 
 For long runs of equal bar lengths, the [count search](../src/linear/counts.rs) reuses earlier comparisons where each additional piece changes the score by a fixed amount. It checks a rounded drop credit on each physical bar. In a 27-piece example with two 245 mm bars, 9 mm pieces, 1 mm kerf and a 5 mm retention threshold, the two tails in a 19 + 8 split measure 55 and 165 mm. At 9 micro-units per bar and full credit, rounding down gives credits of 2 and 6. The net cost is 10 micro-units. A 24 + 3 split costs 11. The [bar checker](../tests/linear_oracle.py) independently enumerates allocations and compares the resulting prices.
+
+The [paired rail example](../samples/paired-rails.json) shows why sorting parts by length can miss a complete job. The [pattern search](../src/linear/patterns.rs) counts each length with one kerf and allows one kerf back on a flush bar. When several bars need offcuts, it records how many short pieces still fit for each count of long pieces. It then replays the cuts with each copy’s original line and order.
+
+To try this, change the fictional example’s quantities to 23 long rails and 76 short ones. Each bar has 999 mm available after trim and clamping. On 23 bars, one 399 mm rail and two 299 mm rails fit exactly with two 1 mm cuts. The remaining 30 shorts use ten bars, each with three cuts and a 99 mm offcut. All 99 rails fit with 76 cuts. Increasing the short order to 80 leaves copies 77–80 unplaced. Even four of the shorter rails would exceed one bar.
+
+The planner rounds credit on each physical offcut. With one retained tail, value ranking can put it on the most expensive selected bar. A credit threshold can change the decision. For example, two 2 mm parts on 8 mm bars with 1 mm kerf leave one 2 mm tail or two 5 mm tails. With a 5 mm minimum, full credit and a price of 8 micro-units per bar, using two costs 6 micro-units instead of 8.
 
 For profiles, a reported search limit can come from sheet selection, a limit on assigning copies to sheets or a cap on trying placements for one group. A partial plan retains a reason for every missing copy. A sheet rejected due to material, reservation, hold or dimensions keeps its specific reason. A failed contact search alone never removes a sheet from a lower-bound proof.
 

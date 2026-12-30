@@ -12,6 +12,128 @@ const dxf = read("samples", "bracket-in.dxf").replace(/\r\n/g,"\n");
 const bytes = fs.readFileSync(at("web", "cutstock.wasm"));
 const engine = loadCutstock(bytes);
 
+test("two rail orders fill 33 bars and withdraw the three slots of a held bar",()=>{
+  const job=JSON.parse(read("samples","paired-rails.json"));
+  const full=engine.review(job);
+  assert.equal(full.method,"bar_patterns");
+  assert.equal(full.plan.summary.placed,99);
+  assert.equal(full.plan.summary.cuts,66);
+  assert.equal(full.plan.summary.offcut_measure,0);
+  job.request.stock[8].state="held";
+  const held=engine.review(job);
+  assert.equal(held.plan.summary.placed,96);
+  assert.equal(held.plan.summary.cuts,64);
+  assert.equal(held.gross_optimum_proven,false);
+  assert.ok(!held.plan.layouts.some(row=>row.stock_id==="RB-09"));
+  assert.deepEqual(held.plan.unplaced.map(row=>[row.line,row.copy]),[["A",33],["B",65],["B",66]]);
+});
+
+test("one fewer short rail leaves a single 299 mm offcut on 33 bars",()=>{
+  const job=JSON.parse(read("samples","paired-rails.json"));
+  job.request.parts.find(part=>part.id==="B").qty=65;
+  const result=engine.review(job);
+  const {summary,layouts}=result.plan;
+  assert.equal(summary.requested,98);
+  assert.equal(summary.placed,98);
+  assert.equal(summary.stock_used,33);
+  assert.equal(summary.cuts,66);
+  assert.equal(summary.trim,33*29);
+  assert.equal(summary.offcut_measure,299);
+  assert.deepEqual(layouts.flatMap(bar=>bar.offcuts.map(tail=>tail.length)),[299]);
+  assert.equal(result.method,"bar_patterns");
+  assert.equal(result.gross_optimum_proven,true);
+});
+
+test("two rail orders can leave ten tails without losing copies",()=>{
+  const job=JSON.parse(read("samples","paired-rails.json"));
+  const [long,short]=job.request.parts;
+  long.qty=23;
+  // The long rails each share a flush bar with two shorts. The remaining
+  // thirty shorts need ten three-cut bars with one 99 mm offcut apiece.
+  for(const qty of [76,80]){
+    short.qty=qty;
+    const result=engine.review(job);
+    const {summary,layouts,unplaced,search}=result.plan;
+    assert.equal(summary.placed,99);
+    assert.equal(summary.stock_used,33);
+    assert.equal(summary.cuts,76);
+    assert.equal(summary.offcut_measure,990);
+    assert.deepEqual(layouts.flatMap(b=>b.offcuts.map(t=>t.length)),Array(10).fill(99));
+    assert.equal(result.gross_optimum_proven,qty===76);
+    assert.equal(search.budget_reached,false);
+    assert.deepEqual(unplaced.map(p=>[p.line,p.copy]),
+      Array.from({length:qty-76},(_,i)=>["B",77+i]));
+  }
+});
+
+test("two-length orders at the 512-copy limit use all 64 legal tails",()=>{
+  const {request,settings}=JSON.parse(read("samples","paired-rails.json"));
+  const bar=request.stock[0];
+  request.stock=Array.from({length:64},(_,i)=>({...bar,id:"B"+i}));
+  Object.assign(request.parts[0],{length:139,qty:256});
+  Object.assign(request.parts[1],{length:104,qty:256});
+  // 140 and 105 are multiples of 35. At most 980 of 1,000 mm can
+  // be occupied including kerfs, and 4 of each reach that bound.
+  const result=engine.review({review_version:1,request,settings});
+  const {summary,layouts}=result.plan;
+  assert.equal(summary.placed,512);
+  assert.equal(summary.stock_used,64);
+  assert.equal(summary.cuts,512);
+  assert.deepEqual(layouts.flatMap(b=>b.offcuts.map(t=>t.length)),Array(64).fill(19));
+  assert.equal(result.gross_optimum_proven,true);
+});
+
+test("the two-length supply bound is widened before limiting to a 32-bit copy count",()=>{
+  const {request,settings}=JSON.parse(read("samples","paired-rails.json"));
+  settings.clamp_end=0;
+  request.policy.edge=0;
+  request.policy.kerf=0.001;
+  const bar=request.stock[0];
+  request.stock=Array.from({length:64},(_,i)=>({...bar,id:"B"+i,length:67108.879}));
+  Object.assign(request.parts[0],{length:0.002,qty:256});
+  Object.assign(request.parts[1],{length:0.001,qty:256});
+  // In ticks the spare supply after 512 short slots is exactly 2^32.
+  assert.equal(64*(67108879+1)-512*2,2**32);
+  const result=engine.review({review_version:1,request,settings});
+  assert.equal(result.method,"bar_patterns");
+  assert.equal(result.plan.summary.placed,512);
+  assert.equal(result.plan.summary.stock_used,1);
+  assert.equal(result.plan.summary.cuts,512);
+  assert.equal(result.gross_optimum_proven,true);
+});
+
+test("a reservation chain reassigns both lengths through line 128 and bar 64",()=>{
+  const job=JSON.parse(read("samples","paired-rails.json"));
+  const {request,settings}=job;
+  const [long,short]=request.parts,bar=request.stock[0];
+  // Each usable 43 mm bar can be filled by four 6 mm and four 3 mm
+  // pieces, with seven cuts. Each line supplies four copies.
+  request.parts=Array.from({length:128},(_,i)=>({
+    ...(i<64?long:short),id:"L"+i,qty:4,length:i<64?6:3
+  }));
+  request.stock=Array.from({length:64},(_,i)=>({...bar,id:"S"+i,length:72}));
+  settings.stock_rules=request.stock.map((s,i)=>{
+    // On the last three bars the first two lines initially take 61 and
+    // 62. The last line needs one of them, so line 62 must move to 63.
+    const lines=i<61?[i]:[[61,63],[61,62,63],[62]][i-61];
+    return {stock_id:s.id,allowed_lines:lines.flatMap(n=>["L"+n,"L"+(64+n)])};
+  });
+  const result=engine.review(job);
+  assert.equal(result.plan.summary.placed,512);
+  assert.equal(result.plan.summary.stock_used,64);
+  assert.equal(result.plan.summary.cuts,448);
+  assert.equal(result.gross_optimum_proven,true);
+  const copies=new Set();
+  for(const layout of result.plan.layouts){
+    const rule=settings.stock_rules.find(r=>r.stock_id===layout.stock_id);
+    for(const placement of layout.placements){
+      assert.ok(rule.allowed_lines.includes(placement.line));
+      copies.add(placement.line+"/"+placement.copy);
+    }
+  }
+  assert.equal(copies.size,512);
+});
+
 test("standalone drawings keep the complete preview warning inside the sheet",()=>{
   const draw=require("node:vm").runInNewContext(read("web","draw.js")+"\ndrawing");
   for(const name of ["01-plasma-frame","02-tube-bundle","03-cabinet-panels"]){
